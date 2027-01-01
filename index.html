@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>七年级学科大闯关 v2 · 4399风格趣味益智</title>
+<title>七年级学科大冒险 v3 · 六合一答题小游戏（人教版）</title>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -22,6 +22,7 @@ body::after  { width:280px; height:280px; background:rgba(255,255,255,.06); bott
 .card { background:#fff; border-radius:20px; box-shadow:0 12px 32px rgba(15,10,60,.35); padding:20px 18px; }
 .row { display:flex; align-items:center; gap:8px; }
 .grow { flex:1; }
+.cl { display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; line-height:1.35; word-break:break-all; }
 
 /* ---------- 首页 ---------- */
 .hero-zone { text-align:center; padding:26px 16px 20px; color:#fff; }
@@ -53,11 +54,15 @@ body::after  { width:280px; height:280px; background:rgba(255,255,255,.06); bott
 .btn-mini { width:auto; padding:9px 13px; font-size:13px; border-radius:12px; }
 .btn:disabled { opacity:.45; cursor:not-allowed; }
 .home-footer { text-align:center; color:rgba(255,255,255,.75); font-size:11.5px; margin-top:16px; line-height:1.7; }
+.mode-strip { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:12px; }
+.mode-strip span { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:5px 10px; font-size:12px; color:#fff; font-weight:600; }
 
 /* ---------- 页头 ---------- */
 .page-head { display:flex; align-items:center; gap:10px; margin:2px 0 12px; color:#fff; }
 .page-head h2 { font-size:20px; flex:1; }
 .coin-pill { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:20px; padding:5px 14px; font-size:14px; font-weight:700; color:#ffd66b; }
+.coin-pill.bump { animation:bump .35s ease; }
+@keyframes bump { 0%{transform:scale(1);} 40%{transform:scale(1.25);} 100%{transform:scale(1);} }
 .icon-btn { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); color:#fff; width:38px; height:38px; border-radius:12px; font-size:16px; cursor:pointer; flex-shrink:0; }
 
 /* ---------- 世界地图 ---------- */
@@ -86,7 +91,7 @@ body::after  { width:280px; height:280px; background:rgba(255,255,255,.06); bott
 .special-node p { font-size:12px; opacity:.85; }
 .map-tip { text-align:center; color:rgba(255,255,255,.8); font-size:12px; }
 
-/* ---------- 答题（战斗） ---------- */
+/* ---------- 答题（小游戏） ---------- */
 .battle-top { display:flex; align-items:center; gap:8px; color:#fff; margin-bottom:10px; flex-wrap:wrap; }
 .hero-ava { font-size:30px; line-height:1; filter:drop-shadow(0 3px 5px rgba(0,0,0,.35)); }
 .hearts { font-size:15px; letter-spacing:1px; text-shadow:0 2px 4px rgba(0,0,0,.4); }
@@ -94,43 +99,131 @@ body::after  { width:280px; height:280px; background:rgba(255,255,255,.06); bott
 .score-pill, .coin-pill-q { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:20px; padding:4px 11px; font-size:13px; font-weight:700; }
 .coin-pill-q { color:#ffd66b; }
 .coin-pill-q.bump { animation:bump .35s ease; }
-@keyframes bump { 0%{transform:scale(1);} 40%{transform:scale(1.3);} 100%{transform:scale(1);} }
 .combo-pill { background:#ff5e62; border-radius:20px; padding:4px 11px; font-size:13px; font-weight:800; color:#fff; animation:pop .25s ease; }
 @keyframes pop { 0%{transform:scale(.4);} 70%{transform:scale(1.25);} 100%{transform:scale(1);} }
-.monster-zone { text-align:center; padding:6px 0 10px; }
-.monster-emoji { font-size:58px; line-height:1.1; display:inline-block; filter:drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
-.monster-emoji.hit { animation:mdie .7s ease forwards; }
-@keyframes mdie { 0%{transform:scale(1) rotate(0);} 30%{transform:scale(1.25) rotate(-14deg); filter:brightness(2);} 100%{transform:scale(0) rotate(30deg); opacity:0;} }
-.monster-emoji.attack { animation:matk .45s ease; }
-@keyframes matk { 0%{transform:translateX(0);} 40%{transform:translateX(-26px) scale(1.15);} 100%{transform:translateX(0);} }
-.monster-name { color:#fff; font-size:13px; font-weight:700; margin-top:4px; text-shadow:0 2px 5px rgba(0,0,0,.4); }
-.monster-name .boss-tag { color:#ffd66b; }
-.monster-hp { width:min(280px,72%); height:9px; background:rgba(255,255,255,.22); border-radius:10px; overflow:hidden; margin:7px auto 0; }
-.monster-hp i { display:block; height:100%; background:linear-gradient(90deg,#ff5e62,#ff9a3d); border-radius:10px; transition:width .1s linear; }
 .timer-wrap { height:7px; background:rgba(255,255,255,.22); border-radius:20px; overflow:hidden; margin:4px 0 12px; }
-.timer-fill { height:100%; border-radius:20px; background:#7bed8d; }
+.timer-fill { height:100%; border-radius:20px; background:#7bed8d; transition:background .3s; }
 .timer-fill.warn { background:#ffc93d; }
 .timer-fill.danger { background:#ff5e62; }
-.q-card { padding:18px 16px; position:relative; }
-.q-meta { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.q-card { padding:16px 14px; position:relative; }
+.q-meta { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
 .chip { font-size:11.5px; font-weight:700; color:#fff; padding:3px 10px; border-radius:20px; }
 .q-counter { font-size:12px; color:#9a9ab5; margin-left:auto; }
 .q-text { font-size:17px; line-height:1.7; font-weight:600; color:#26264a; white-space:pre-wrap; }
-.opts { display:flex; flex-direction:column; gap:9px; margin-top:14px; }
-.opt {
-  display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left;
-  background:#f6f7ff; border:2px solid #e3e6ff; border-radius:14px; padding:12px 13px;
-  font-size:15.5px; line-height:1.55; color:#33334f; cursor:pointer; font-family:inherit;
-  transition:all .15s ease;
+.stage-wrap { margin-top:12px; }
+.stage {
+  position:relative; height:clamp(250px, 40vh, 360px);
+  background:linear-gradient(180deg,#eef1ff,#e2e8ff);
+  border-radius:16px; overflow:hidden; touch-action:none; user-select:none;
+  -webkit-user-select:none;
 }
-.opt:active { transform:scale(.98); }
-.opt .letter { font-weight:800; color:#6a5ce0; flex-shrink:0; }
-.opt.correct { background:#e8f9ee; border-color:#2fb96b; }
-.opt.wrong { background:#fdecec; border-color:#e5484d; animation:shake .4s ease; }
-.opt.dimmed { opacity:.35; text-decoration:line-through; pointer-events:none; }
-.opt.dim { opacity:.5; }
-.opt:disabled { cursor:default; }
-@keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
+body.fever .stage { box-shadow:inset 0 0 0 4px #ff5e62, 0 0 22px rgba(255,94,98,.5); }
+.mode-banner { position:absolute; inset:0; z-index:10; background:rgba(72,52,216,.93); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; animation:fadein .3s ease; text-align:center; padding:16px; }
+.mode-banner.boss { background:rgba(190,24,93,.94); }
+.mb-boss { font-size:15px; font-weight:900; color:#ffd66b; letter-spacing:2px; }
+.mb-icon { font-size:52px; animation:mbBounce .6s ease infinite alternate; filter:drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+@keyframes mbBounce { from{transform:translateY(-4px) scale(1);} to{transform:translateY(4px) scale(1.1);} }
+.mb-name { font-size:19px; font-weight:900; }
+.mb-hint { font-size:12.5px; opacity:.95; line-height:1.6; max-width:92%; }
+.mb-go { margin-top:6px; background:#ffd66b; color:#7a5200; font-weight:900; border-radius:20px; padding:4px 18px; font-size:14px; animation:pop .3s ease; }
+
+/* 打地鼠 */
+.mole-grid { position:absolute; inset:10px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:10px; }
+.mole-hole { position:relative; background:radial-gradient(ellipse at 50% 42%, #7a5a34 0%, #5a3f22 55%, #45301a 100%); border-radius:46%; overflow:hidden; box-shadow:inset 0 10px 16px rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.15); cursor:pointer; }
+.mole {
+  position:absolute; left:7%; width:86%; bottom:-2%; height:82%;
+  background:linear-gradient(180deg,#a9713d,#8b5a2b); border-radius:16px 16px 10px 10px;
+  transform:translateY(108%); transition:transform .2s ease;
+  display:flex; align-items:center; justify-content:center; padding:6px; cursor:pointer; z-index:2;
+  box-shadow:0 4px 0 #6d441f, 0 6px 12px rgba(0,0,0,.3); color:#fff; font-size:12px; font-weight:700; text-align:center;
+}
+.mole.up { transform:translateY(10%); }
+.mole.correct { background:linear-gradient(180deg,#34c77b,#0ea55f); }
+.mole.wrong { background:linear-gradient(180deg,#f26d6d,#e5484d); }
+.mole b { color:#ffe08a; }
+
+/* 戳泡泡 */
+.bubble-wrap { position:absolute; inset:0; }
+.bubble { position:absolute; left:0; top:0; width:100px; height:100px; margin-left:-50px; margin-top:-50px; will-change:transform; cursor:pointer; z-index:2; }
+.bubble-in {
+  width:100%; height:100%; border-radius:50%;
+  background:radial-gradient(circle at 30% 28%, #ffffff 0%, #dfe9ff 55%, #b9ccff 100%);
+  border:2px solid rgba(255,255,255,.9);
+  box-shadow:0 6px 14px rgba(90,120,255,.3), inset 0 0 14px rgba(255,255,255,.8);
+  display:flex; align-items:center; justify-content:center; padding:10px; text-align:center;
+  font-size:11.5px; font-weight:700; color:#274a9e;
+}
+.bubble-in b { color:#6a5ce0; }
+.bubble-in.popped { animation:bpop .32s ease forwards; }
+.bubble-in.burst { animation:bburst .32s ease forwards; background:#ffd6d6; color:#c0333d; }
+@keyframes bpop { 40%{transform:scale(1.25); opacity:1;} 100%{transform:scale(1.7); opacity:0;} }
+@keyframes bburst { 40%{transform:scale(.8);} 100%{transform:scale(1.4); opacity:0;} }
+
+/* 切水果 */
+.fruit { position:absolute; left:0; top:0; width:86px; height:86px; margin-left:-43px; margin-top:-43px; will-change:transform; pointer-events:none; z-index:2; }
+.f-emoji { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:56px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+.f-label {
+  position:absolute; left:50%; bottom:-8px; transform:translateX(-50%);
+  background:#fff; border:1.5px solid #c9d4ff; border-radius:10px; padding:2px 6px;
+  font-size:10.5px; font-weight:700; color:#33334f; max-width:118px;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+.f-label b { color:#6a5ce0; }
+.fruit-half { position:absolute; left:0; top:0; width:86px; height:86px; margin-left:-43px; margin-top:-43px; pointer-events:none; z-index:3; }
+.fruit-half .f-emoji { font-size:56px; }
+.half-l { clip-path:inset(0 50% 0 0); animation:halfL .5s ease forwards; }
+.half-r { clip-path:inset(0 0 0 50%); animation:halfR .5s ease forwards; }
+@keyframes halfL { to{ transform:translate(var(--tx),var(--ty)) rotate(-40deg) translateX(-34px) translateY(22px); opacity:0; } }
+@keyframes halfR { to{ transform:translate(var(--tx),var(--ty)) rotate(36deg) translateX(34px) translateY(22px); opacity:0; } }
+
+/* 接接乐 */
+.catch-line { position:absolute; left:0; right:0; bottom:66px; border-top:2px dashed rgba(106,92,224,.4); }
+.basket { position:absolute; bottom:8px; left:0; width:76px; height:56px; margin-left:-38px; font-size:44px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 4px 6px rgba(0,0,0,.3)); z-index:3; will-change:transform; }
+.crate { position:absolute; left:0; top:0; width:122px; height:50px; margin-left:-61px; will-change:transform; z-index:2; }
+.crate-in {
+  width:100%; height:100%; background:#fff; border:2px solid #b9c4ff; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:11.5px; font-weight:700; color:#33334f; padding:4px 6px;
+  box-shadow:0 4px 10px rgba(30,40,120,.18);
+}
+.crate-in b { color:#6a5ce0; }
+.crate.caught .crate-in { background:#e8f9ee; border-color:#2fb96b; color:#1d7a46; }
+.crate.bad .crate-in { background:#fdecec; border-color:#e5484d; animation:shake .4s ease; }
+
+/* 翻牌猜猜 */
+.flip-grid { position:absolute; inset:14px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; }
+.flip-card { perspective:700px; cursor:pointer; }
+.flip-inner { position:relative; width:100%; height:100%; transition:transform .45s; transform-style:preserve-3d; }
+.flip-card.open .flip-inner { transform:rotateY(180deg); }
+.flip-face {
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  padding:8px; text-align:center; font-size:12.5px; font-weight:700;
+}
+.flip-back { background:linear-gradient(135deg,#6a5ce0,#4834d8); color:#fff; font-size:30px; box-shadow:0 6px 14px rgba(72,52,216,.35); }
+.flip-front { transform:rotateY(180deg); background:#fff; border:2px solid #dbe0ff; color:#33334f; }
+.flip-card.win .flip-front { border-color:#2fb96b; background:#e8f9ee; color:#1d7a46; }
+.flip-card.badk .flip-front { border-color:#e5484d; background:#fdecec; }
+.flip-card.discarded { pointer-events:none; }
+.flip-card.discarded .flip-front { background:#f3f4fa; color:#9a9ab5; border-color:#e3e6f2; text-decoration:line-through; }
+
+/* 急停指针 */
+.stop-wrap { position:absolute; inset:12px; display:flex; flex-direction:column; gap:12px; }
+.stop-track { position:relative; flex:1; display:flex; border-radius:14px; overflow:hidden; background:#fff; box-shadow:0 4px 12px rgba(30,40,120,.14); }
+.stop-zone {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  font-size:12px; font-weight:700; padding:6px; text-align:center; border-right:2px dashed #d5d9ff; color:#33334f;
+}
+.stop-zone:nth-child(1){ background:#ffe9ec; } .stop-zone:nth-child(2){ background:#e8f0ff; }
+.stop-zone:nth-child(3){ background:#e9fbef; } .stop-zone:nth-child(4){ background:#fff6df; }
+.stop-zone b { font-size:15px; color:#6a5ce0; }
+.stop-zone.win { background:#c9f2d8 !important; color:#1d7a46; }
+.stop-zone.bad { background:#ffd6d6 !important; animation:shake .4s ease; }
+.stop-needle { position:absolute; top:0; bottom:0; width:5px; margin-left:-2.5px; background:linear-gradient(180deg,#ff5e62,#ff9a3d); border-radius:3px; box-shadow:0 0 8px rgba(255,94,98,.8); z-index:2; }
+.stop-btn { height:56px; border:none; border-radius:14px; background:linear-gradient(135deg,#ff9a3d,#ff5e62); color:#fff; font-size:19px; font-weight:900; cursor:pointer; font-family:inherit; box-shadow:0 6px 16px rgba(255,94,98,.4); }
+.stop-btn:active { transform:scale(.97); }
+
+/* 道具 / 解析 */
 .prop-bar { display:flex; gap:8px; margin-top:14px; }
 .prop-btn {
   flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
@@ -150,6 +243,7 @@ body::after  { width:280px; height:280px; background:rgba(255,255,255,.06); bott
 .timeout-tag { display:inline-block; background:#fdecec; color:#e5484d; border:1px solid #f5b5b7; border-radius:8px; padding:2px 8px; font-size:12px; font-weight:700; margin-bottom:8px; }
 .heart-break { position:fixed; top:38%; left:50%; transform:translate(-50%,-50%); font-size:60px; animation:hbreak .8s ease forwards; z-index:60; pointer-events:none; }
 @keyframes hbreak { 0%{transform:translate(-50%,-50%) scale(.4); opacity:0;} 30%{transform:translate(-50%,-50%) scale(1.4); opacity:1;} 100%{transform:translate(-50%,-60%) scale(1.1); opacity:0;} }
+@keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
 
 /* ---------- 阵亡弹窗 ---------- */
 .overlay { position:fixed; inset:0; background:rgba(10,5,30,.78); z-index:70; display:flex; align-items:center; justify-content:center; padding:20px; animation:fadein .25s ease; }
@@ -232,9 +326,9 @@ body::after  { width:280px; height:280px; background:rgba(255,255,255,.06); bott
 <script>
 'use strict';
 /* =====================================================================
- * 七年级学科大闯关 v2.0 —— 4399 风格趣味益智答题游戏（人教版）
- * 设计来源：黄金矿工(道具+随机包裹)、森林冰火人H5(连击高分+Boss战+关卡地图)、
- * 造梦西游(RPG成长换装)、滚球竞赛(金币解锁)、全站通用(收集成就)
+ * 七年级学科大冒险 v3.0 —— 六合一答题小游戏（人教版）
+ * 每道题随机变成 6 种小游戏之一：打地鼠 / 戳泡泡 / 切水果 / 接接乐 /
+ * 翻牌猜猜 / 急停指针；连击 5 次 FEVER 金币双倍；保留 v2 全部成长系统。
  * ===================================================================== */
 
 /* ---------- 学科与关卡 ---------- */
@@ -366,19 +460,19 @@ const LEVELS = [
 ]}
 ];
 
-/* ---------- 状态（v2，自动迁移 v1 存档） ---------- */
+/* ---------- 状态（沿用 v2 存档键，自动保留进度） ---------- */
 const STORE_KEY = 'grade7_quiz_v2';
 const OLD_KEY = 'grade7_quiz_v1';
 const TIME_LIMIT = 30000;
 
 function defaultState(){
   return {
-    version:2, best:0, unlocked:1, levels:{}, mixStars:0, mixBest:0, riddleStars:0, riddleBest:0,
+    version:3, best:0, unlocked:1, levels:{}, mixStars:0, mixBest:0, riddleStars:0, riddleBest:0,
     wrong:[], muted:false,
     coins:60, coinsEarned:0,
     props:{ hint:1, time:1, shield:0, skip:0, revive:0 },
     hero:'🦸', heroesOwned:['🦸','🐱'],
-    ach:[]
+    ach:[], modeWins:{}
   };
 }
 let state = loadState();
@@ -420,9 +514,20 @@ function heroTitle(){
   return '萌新小学生 🐣';
 }
 
+/* ---------- 六种小游戏定义 ---------- */
+const MODES = [
+  { id:'mole',   icon:'🐹', name:'打地鼠',   hint:'地鼠会从洞里顶出答案，快点中写着正确答案的那只！' },
+  { id:'bubble', icon:'🫧', name:'戳泡泡',   hint:'泡泡不断飘上来，戳破写着正确答案的泡泡！' },
+  { id:'slice',  icon:'🍉', name:'切水果',   hint:'按住并滑动切开水果，切开正确答案就算赢！' },
+  { id:'grab',   icon:'🧺', name:'接接乐',   hint:'左右滑动移动篮子，接住正确答案掉落的箱子！' },
+  { id:'flip',   icon:'🃏', name:'翻牌猜猜', hint:'翻开卡片找答案，翻错一次扣 3 秒！' },
+  { id:'stop',   icon:'🎯', name:'急停指针', hint:'指针左右扫动，看准正确答案区域按「停」！' }
+];
+const ENGINE_FACTORIES = {};
+
 /* ---------- 商店数据 ---------- */
 const PROP_SHOP = [
-  { key:'hint',   icon:'🔍', name:'排除透视', desc:'排除两个错误选项（50/50），每题限用1次', price:30 },
+  { key:'hint',   icon:'🔍', name:'排除透视', desc:'移除两个错误选项（50/50），每题限用1次', price:30 },
   { key:'time',   icon:'⏱️', name:'时间宝石', desc:'本题时间 +10 秒，每题限用1次', price:20 },
   { key:'shield', icon:'🛡️', name:'护盾',     desc:'答错前开启：不掉心、连击不断（仍计答错）', price:40 },
   { key:'skip',   icon:'⏭️', name:'跳过卡',   desc:'跳过本题（不计答对、不入错题本、不掉心）', price:50 },
@@ -447,6 +552,8 @@ const ACHIEVEMENTS = [
   { id:'wrong_clear', icon:'📖', name:'错题终结者', desc:'把 5 题以上的错题本清空' },
   { id:'rich',        icon:'💰', name:'小富翁',     desc:'累计获得 300 金币' },
   { id:'shopper',     icon:'🛍️', name:'初次购物',   desc:'第一次购买道具' },
+  { id:'gamer_all',   icon:'🎮', name:'游戏全才',   desc:'六种小游戏各答对至少 1 题' },
+  { id:'veteran',     icon:'🎖️', name:'百战老兵',   desc:'小游戏累计答对 50 题' },
   { id:'mix2',        icon:'🎲', name:'全能选手',   desc:'综合大挑战拿到 2 星以上' },
   { id:'riddle3',     icon:'🧩', name:'谜语达人',   desc:'趣味挑战拿到 3 星' }
 ];
@@ -462,6 +569,7 @@ function unlockAch(id){
 }
 
 /* ---------- 工具 ---------- */
+/*__PURE_START__*/
 function shuffle(arr){
   const a = arr.slice();
   for(let i=a.length-1;i>0;i--){
@@ -470,6 +578,20 @@ function shuffle(arr){
   }
   return a;
 }
+function segHit(x1,y1,x2,y2,cx,cy,r){
+  const dx=x2-x1, dy=y2-y1;
+  const len2=dx*dx+dy*dy;
+  let t = len2 ? ((cx-x1)*dx+(cy-y1)*dy)/len2 : 0;
+  t=Math.max(0,Math.min(1,t));
+  const px=x1+t*dx, py=y1+t*dy;
+  const ddx=cx-px, ddy=cy-py;
+  return ddx*ddx+ddy*ddy <= r*r;
+}
+function triWave(t, period){
+  const p = (t % (period*2)) / period;
+  return p<=1 ? p : 2-p;
+}
+/*__PURE_END__*/
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 const $ = sel => document.querySelector(sel);
 const app = $('#app');
@@ -513,7 +635,15 @@ const sfx = {
   fanfare(){ [523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.2,i*.14)); },
   achieve(){ [784,988,1175,1568].forEach((f,i)=>tone(f,.14,'triangle',.18,i*.1)); },
   sad(){ tone(392,.2,'sine',.15); tone(311,.3,'sine',.15,.2); },
-  revive(){ tone(440,.12,'sine',.16); tone(554,.12,'sine',.16,.1); tone(659,.2,'sine',.18,.2); }
+  revive(){ tone(440,.12,'sine',.16); tone(554,.12,'sine',.16,.1); tone(659,.2,'sine',.18,.2); },
+  pop(){ tone(880, .07, 'sine', .16, 0, 1400); },
+  slice(){ tone(340, .09, 'sawtooth', .13, 0, 90); },
+  flip(){ tone(500, .05, 'triangle', .1); },
+  whack(){ tone(230, .07, 'square', .16, 0, 120); },
+  grab(){ tone(600, .08, 'triangle', .15, 0, 320); },
+  tick(){ tone(1000, .04, 'square', .07); },
+  mode(){ tone(523, .08, 'triangle', .12); tone(784, .1, 'triangle', .12, .08); },
+  fever(){ [660,880,1100,1320].forEach((f,i)=>tone(f,.09,'square',.12,i*.06)); }
 };
 
 /* ---------- 金币 ---------- */
@@ -585,25 +715,29 @@ function getWrongRun(){
 
 /* ---------- 会话 ---------- */
 let session = null;
+function makeModeBag(){ return shuffle(MODES.map(m=>m.id)); }
+function drawMode(){
+  if(!session.bag.length) session.bag = makeModeBag();
+  return session.bag.pop();
+}
 function startLevel(levelId){
-  let qs, name, monsters;
+  let qs, name;
   if(levelId === 'mix'){
     qs = getMixRun(); name = '综合大挑战';
-    monsters = ['🎲 混沌魔王','🧠 智慧魔像','🌀 时空怪'];
   } else if(levelId === 10){
     qs = getRiddleRun(); name = '趣味挑战';
-    monsters = ['🃏 谜语精灵','🎭 面具怪','🔮 水晶兽'];
   } else {
     const lv = LEVELS.find(l=>l.id===levelId);
     if(!lv) return;
     if(lv.id>1 && levelStat(lv.id-1).stars<1 && levelStat(lv.id).stars<1){ toast('🔒 先通过上一关才能解锁哦'); return; }
-    qs = getLevelRun(lv); name = lv.name; monsters = lv.monsters;
+    qs = getLevelRun(lv); name = lv.name;
   }
   session = {
-    mode: levelId, name, monsters,
+    mode: levelId, name,
     questions: qs,
     idx:0, score:0, combo:0, maxCombo:0, correct:0,
-    hearts:5, shieldArmed:false, usedThisQ:{}, revived:false, coinsThisRun:0, mastered:0
+    hearts:5, shieldArmed:false, usedThisQ:{}, revived:false, coinsThisRun:0, mastered:0,
+    bag:[], fever:false
   };
   sfx.click();
   renderQuiz();
@@ -611,29 +745,26 @@ function startLevel(levelId){
 function startWrongRun(){
   if(wrongCount()===0){ toast('🎉 错题本是空的，太棒了！'); return; }
   session = {
-    mode:'wrong', name:'错题重练', monsters:['📚 错题小妖'],
+    mode:'wrong', name:'错题重练',
     questions:getWrongRun(), idx:0, score:0, combo:0, maxCombo:0, correct:0,
-    hearts:5, shieldArmed:false, usedThisQ:{}, revived:false, coinsThisRun:0, mastered:0
+    hearts:5, shieldArmed:false, usedThisQ:{}, revived:false, coinsThisRun:0, mastered:0,
+    bag:[], fever:false
   };
   sfx.click();
   renderQuiz();
 }
-function monsterFor(idx){
-  const isBoss = idx === session.questions.length - 1;
-  if(isBoss) return { name:'深渊魔王', icon:'🐉' };
-  const nm = session.monsters[idx % session.monsters.length];
-  return { name: nm, icon: nm.split(' ')[0] };
-}
 
 /* ---------- 渲染：首页 ---------- */
 function renderHome(){
-  session = null;
+  session = null; Q = null;
+  document.body.classList.remove('fever');
+  const modeChips = MODES.map(m=>`<span>${m.icon} ${m.name}</span>`).join('');
   app.innerHTML = `
   <div class="screen">
     <div class="hero-zone">
       <span class="logo">${state.hero}</span>
-      <h1>七年级学科大闯关</h1>
-      <div class="sub">4399 风格 · 人教版 数学×语文×英语×趣味谜语</div>
+      <h1>七年级学科大冒险</h1>
+      <div class="sub">六合一答题小游戏 · 人教版 数学×语文×英语×趣味谜语</div>
       <div class="title-chip">${heroTitle()}</div>
       <div class="stat-row">
         <div class="stat"><b>⭐ ${totalStars()}</b><span>总星级 / 30</span></div>
@@ -641,9 +772,10 @@ function renderHome(){
         <div class="stat"><b>🏆 ${state.best}</b><span>最高分</span></div>
         <div class="stat"><b>✅ ${passedCount()}/8</b><span>已通关</span></div>
       </div>
+      <div class="mode-strip">${modeChips}</div>
     </div>
     <div class="menu">
-      <button class="btn btn-main" id="btn-go">⚔️ 开始闯关</button>
+      <button class="btn btn-main" id="btn-go">🎮 开始闯关</button>
       <div class="menu-grid">
         <button class="btn btn-gold" id="btn-shop">🛒 道具商店</button>
         <button class="btn btn-purple" id="btn-ach">🏅 成就墙</button>
@@ -655,7 +787,7 @@ function renderHome(){
         <button class="btn btn-gray btn-mini grow" id="btn-reset">🗑️ 重置进度</button>
       </div>
     </div>
-    <div class="home-footer">闯关打怪赚金币 → 商店买道具/换英雄 → 开宝箱 → 集成就<br>每关10题限时30秒 · 第10题遭遇 BOSS · v1 存档自动迁移</div>
+    <div class="home-footer">每道题随机变成 6 种小游戏之一 · 连击 5 次触发 FEVER 金币双倍<br>第 10 题 BOSS 战双倍金币 · 通关开宝箱 · v2 存档自动保留</div>
   </div>`;
   $('#btn-go').onclick = ()=>{ sfx.click(); renderMap(); };
   $('#btn-shop').onclick = ()=>{ sfx.click(); renderShop(); };
@@ -704,7 +836,7 @@ function renderMap(){
         <p>数学4+语文3+英语3 随机抽取，每次都不一样！${'⭐'.repeat(state.mixStars)}${'☆'.repeat(3-state.mixStars)}</p>
       </button>
     </div>
-    <div class="map-tip">点亮所有关卡 · 击败每关 BOSS 🐉 · 收集全部 30 颗星！</div>
+    <div class="map-tip">每题随机 6 种小游戏 🐹🫧🍉🧺🃏🎯 · 连击 5 次 FEVER 金币翻倍 · 收集全部 30 颗星！</div>
   </div>`;
   $('#back').onclick = ()=>{ sfx.click(); renderHome(); };
   document.querySelectorAll('[data-lv]').forEach(el=>{
@@ -734,10 +866,10 @@ function showLevelModal(lvId){
       <div class="lm-stage">${lv.stage}</div>
       <div class="lm-desc">${lv.desc}</div>
       <div class="lm-stat">⭐ 历史：${'⭐'.repeat(st.stars)}${'☆'.repeat(3-st.stars)}　🏆 最佳 ${st.best} 分</div>
-      <div class="lm-boss">⚠️ 第 10 题将遭遇 <b>关卡 BOSS 🐉</b>，击败得双倍金币！</div>
+      <div class="lm-boss">⚠️ 第 10 题是 <b>BOSS 战 🐉</b>：双倍金币，玩法随机揭晓！</div>
       <div class="row">
         <button class="btn btn-gray btn-mini grow" id="lm-cancel">取消</button>
-        <button class="btn btn-main grow" id="lm-go">⚔️ 开始战斗</button>
+        <button class="btn btn-main grow" id="lm-go">🎮 开始挑战</button>
       </div>
     </div>
   </div>`);
@@ -746,10 +878,13 @@ function showLevelModal(lvId){
   $('#lm-go').onclick = ()=>{ $('#lvl-modal-ov').remove(); startLevel(lvId); };
 }
 
-/* ---------- 渲染：答题（战斗） ---------- */
+/* ---------- 答题（小游戏引擎调度） ---------- */
 let timerInt = null;
 let timerDeadline = 0;
+let Q = null;
 function clearTimer(){ if(timerInt){ clearInterval(timerInt); timerInt = null; } }
+function stopEngine(){ if(Q && Q.engine){ try{ Q.engine.stop(); }catch(e){} } }
+function qid(){ const q = session.questions[session.idx]; return q.id; }
 
 function heartsHtml(){
   let h = '';
@@ -757,11 +892,12 @@ function heartsHtml(){
   return h;
 }
 function renderQuiz(){
-  clearTimer();
+  clearTimer(); stopEngine(); Q = null;
   const q = session.questions[session.idx];
   const n = session.questions.length;
   const isBoss = session.idx === n - 1;
-  const m = monsterFor(session.idx);
+  const modeId = drawMode();
+  const m = MODES.find(x=>x.id===modeId);
   app.innerHTML = `
   <div class="screen" id="quiz-screen">
     <div class="battle-top">
@@ -773,35 +909,66 @@ function renderQuiz(){
       <span class="coin-pill-q" id="coin-live">💰 ${state.coins}</span>
       <span id="combo-slot"></span>
     </div>
-    <div class="monster-zone">
-      <div class="monster-emoji" id="monster">${m.icon}</div>
-      <div class="monster-name">${isBoss? '<span class="boss-tag">⚔️ BOSS 战 ⚔️　</span>':''}${esc(m.name)}</div>
-      <div class="monster-hp"><i id="mhp"></i></div>
-    </div>
     <div class="timer-wrap"><div class="timer-fill" id="tfill"></div></div>
     <div class="card q-card" id="qcard">
       <div class="q-meta">
         <span class="chip" style="background:${q.meta.color}">${q.meta.icon} ${q.meta.label}</span>
+        <span class="chip" style="background:#4834d8" id="mode-chip">${isBoss?'🐉 BOSS · ':''}${m.icon} ${m.name}</span>
         <span class="q-counter">第 ${session.idx+1}/${n} 题${session.mode==='wrong' ? ' · 错题重练' : ''}</span>
       </div>
       <div class="q-text">${esc(q.q)}</div>
-      <div class="opts" id="opts">
-        ${q.o.map((t,i)=>`<button class="opt" data-i="${i}"><span class="letter">${'ABCD'[i]}.</span><span>${esc(t)}</span></button>`).join('')}
-      </div>
+      <div class="stage-wrap"><div class="stage" id="stage"></div></div>
       <div class="prop-bar" id="prop-bar"></div>
       <div id="after"></div>
     </div>
   </div>`;
   $('#quit').onclick = ()=>{
-    if(confirm('确定要撤退吗？本次战斗成绩将不保存。')){ clearTimer(); session=null; sfx.click(); renderMap(); }
+    if(confirm('确定要撤退吗？本次挑战成绩将不保存。')){
+      clearTimer(); stopEngine(); Q = null; session = null;
+      document.body.classList.remove('fever');
+      sfx.click(); renderMap();
+    }
   };
-  document.querySelectorAll('.opt').forEach(btn=>{
-    btn.onclick = ()=>answer(parseInt(btn.getAttribute('data-i'),10));
-  });
   renderPropBar();
   updateComboPill();
   if(isBoss) sfx.boss();
-  startTimer();
+  announceMode(modeId, isBoss, ()=>{
+    if(!session) return;
+    startTimer();
+    startEngine(modeId, isBoss);
+  });
+}
+
+function announceMode(modeId, isBoss, done){
+  const m = MODES.find(x=>x.id===modeId);
+  const stage = $('#stage');
+  if(!stage){ done(); return; }
+  const ov = document.createElement('div');
+  ov.className = 'mode-banner' + (isBoss ? ' boss' : '');
+  ov.innerHTML = `
+    ${isBoss ? '<div class="mb-boss">⚔️ BOSS 战 ⚔️</div>' : ''}
+    <div class="mb-icon">${m.icon}</div>
+    <div class="mb-name">玩法：${m.name}</div>
+    <div class="mb-hint">${m.hint}</div>
+    <div class="mb-go">GO！</div>`;
+  stage.appendChild(ov);
+  sfx.mode();
+  setTimeout(()=>{ ov.remove(); done(); }, isBoss ? 1500 : 1050);
+}
+
+function startEngine(modeId, isBoss){
+  const q = session.questions[session.idx];
+  const scale = (typeof session.mode==='number' && session.mode<=8) ? 1+(session.mode-1)*0.05 : 1.12;
+  const ctx = {
+    stage: $('#stage'), q,
+    enabled:[true,true,true,true],
+    isBoss, scale,
+    onWin(){ engineWin(); },
+    onWrong(){ engineWrong(); },
+    onPenalty(s){ penaltyTime(s); }
+  };
+  const mk = ENGINE_FACTORIES[modeId];
+  Q = { modeId, engine: mk(ctx), ctx, wrongHit:false, done:false, startedAt: Date.now(), isBoss };
 }
 
 function renderPropBar(){
@@ -828,17 +995,18 @@ function renderPropBar(){
 }
 
 function useProp(key){
-  if(!session || (state.props[key]||0) <= 0 || session.usedThisQ[key]) return;
-  const q = session.questions[session.idx];
+  if(!session || !Q || Q.done) return;
+  if((state.props[key]||0) <= 0 || session.usedThisQ[key]) return;
   if(key==='hint'){
     state.props.hint--; session.usedThisQ.hint = true; save();
-    const wrongIdx = [0,1,2,3].filter(i=>i!==q.a);
+    const q = session.questions[session.idx];
+    const wrongIdx = [0,1,2,3].filter(i=>i!==q.a && Q.ctx.enabled[i]);
     const remove = shuffle(wrongIdx).slice(0,2);
     remove.forEach(i=>{
-      const el = document.querySelector(`.opt[data-i="${i}"]`);
-      if(el) el.classList.add('dimmed');
+      Q.ctx.enabled[i] = false;
+      Q.engine.disableOpt(i);
     });
-    toast('🔍 已排除两个错误选项！');
+    toast('🔍 已移除两个错误选项！');
   } else if(key==='time'){
     state.props.time--; session.usedThisQ.time = true; save();
     timerDeadline += 10000;
@@ -856,39 +1024,34 @@ function useProp(key){
 }
 
 function doSkip(){
-  clearTimer();
-  const q = session.questions[session.idx];
-  const opts = document.querySelectorAll('.opt');
-  opts.forEach(b=>b.disabled = true);
-  opts[q.a].classList.add('correct');
+  if(!session || !Q || Q.done) return;
+  Q.done = true; clearTimer(); stopEngine();
   session.combo = 0;
-  sfx.wrong();
-  const after = $('#after');
-  if(after){
-    after.innerHTML = `
-      <div class="explain">
-        <div class="ans-line">⏭️ 已跳过　✅ 正确答案：${'ABCD'[q.a]}（${esc(q.o[q.a])}）</div>
-        <div class="exp-text">💡 ${esc(q.e)}</div>
-        <div style="margin-top:12px"><button class="btn btn-main btn-mini" id="btn-next" style="min-width:140px">继续 →</button></div>
-      </div>`;
-    $('#btn-next').onclick = ()=>{ sfx.click(); next(); };
-  }
+  if(session.fever){ session.fever = false; document.body.classList.remove('fever'); }
+  updateComboPill();
+  showAfter('skip');
 }
 
 function startTimer(){
   const tf = $('#tfill');
-  const mhp = $('#mhp');
   timerDeadline = Date.now() + TIME_LIMIT;
   tf.style.width = '100%';
-  if(mhp) mhp.style.width = '100%';
+  tf.className = 'timer-fill';
   timerInt = setInterval(()=>{
+    if(!Q || Q.done) return;
     const left = timerDeadline - Date.now();
     const ratio = Math.max(0, left/TIME_LIMIT);
     tf.style.width = (ratio*100).toFixed(1)+'%';
     tf.className = 'timer-fill' + (ratio<0.25 ? ' danger' : ratio<0.5 ? ' warn' : '');
-    if(mhp) mhp.style.width = (ratio*100).toFixed(1)+'%';
-    if(left<=0){ clearTimer(); answer(-1, true); }
+    if(left<=0){ clearTimer(); onTimeout(); }
   }, 100);
+}
+
+function penaltyTime(sec){
+  timerDeadline -= sec*1000;
+  const tf = $('#tfill');
+  if(tf){ tf.classList.add('danger'); setTimeout(()=>{ if(tf) tf.classList.remove('danger'); }, 320); }
+  toast('⏳ 时间 -' + sec + ' 秒！');
 }
 
 function updateComboPill(){
@@ -907,96 +1070,122 @@ function loseHeart(){
   document.body.appendChild(heart);
   setTimeout(()=>heart.remove(), 800);
   sfx.hit();
-  const mon = $('#monster');
-  if(mon){ mon.classList.add('attack'); setTimeout(()=>mon.classList.remove('attack'), 500); }
 }
 
-function answer(i, timeout){
-  clearTimer();
+/* ---------- 引擎回调：答对 / 答错 / 超时 ---------- */
+function engineWin(){
+  if(!session || !Q || Q.done) return;
+  Q.done = true; clearTimer(); stopEngine();
   const q = session.questions[session.idx];
-  const opts = document.querySelectorAll('.opt');
-  opts.forEach(b=>b.disabled = true);
-  const right = i === q.a;
-  const isBoss = session.idx === session.questions.length - 1;
-  const answeredFast = timeout ? false : (Date.now() < timerDeadline - 20000);
-
-  if(right){
-    session.combo++; session.maxCombo = Math.max(session.maxCombo, session.combo);
-    session.correct++;
-    const base = isBoss ? 20 : 10;
-    const comboBonus = session.combo>=2 ? Math.min((session.combo-1)*2, 10) : 0;
-    const gain = base + comboBonus;
-    session.score += gain;
-    let coinGain = base + (session.combo>=2 ? Math.min((session.combo-1)*5, 20) : 0);
-    if(answeredFast){ coinGain += 10; }
-    session.coinsThisRun += coinGain;
-    addCoins(coinGain, true);
-    sfx.correct(); sfx.coin();
-    if(session.combo>=2) sfx.combo();
-    if(answeredFast){ sfx.fast(); toast('⚡ 快攻奖励 +10 金币！'); }
-    if(session.combo>=5) unlockAch('combo5');
-    updateComboPill();
-    const sn = $('#score-now'); if(sn) sn.textContent = session.score;
-    opts[q.a].classList.add('correct');
-    const mon = $('#monster');
-    if(mon){ mon.classList.add('hit'); sfx.explosion(); }
-    const card = $('#qcard'); if(card){
-      const f = document.createElement('span');
-      f.className = 'float-score';
-      f.style.left = (18 + Math.random()*40) + '%';
-      f.style.top = '4px';
-      f.textContent = '+' + gain;
-      card.appendChild(f);
-      setTimeout(()=>f.remove(), 1100);
-    }
-    if(session.mode==='wrong'){
-      const k = state.wrong.indexOf(q.id);
-      if(k>-1){
-        const had = state.wrong.length;
-        state.wrong.splice(k,1); save(); session.mastered++;
-        toast('✅ 已掌握！从错题本移除');
-        if(had>=5 && state.wrong.length===0) unlockAch('wrong_clear');
-      }
-    }
-    setTimeout(next, 950);
-  } else {
-    const shieldSave = session.shieldArmed;
-    if(shieldSave){
-      session.shieldArmed = false;
-      toast('🛡️ 护盾抵挡了伤害！连击保持');
-    } else {
-      session.combo = 0;
-      loseHeart();
-    }
-    if(i>=0) opts[i].classList.add('wrong');
-    opts[q.a].classList.add('correct');
-    opts.forEach((b,k)=>{ if(k!==q.a && k!==i) b.classList.add('dim'); });
-    if(!shieldSave) sfx.wrong();
-    if(session.mode!=='wrong' && state.wrong.indexOf(q.id)===-1){
-      state.wrong.push(q.id); save();
-    }
-    const after = $('#after');
-    if(after){
-      after.innerHTML = `
-        ${timeout? '<span class="timeout-tag">⏰ 时间到！</span>':''}
-        ${shieldSave? '<span class="timeout-tag" style="background:#fff4d6;border-color:#f0b429;color:#9a6b00">🛡️ 护盾抵挡，未掉心</span>':''}
-        <div class="explain">
-          <div class="ans-line">✅ 正确答案：${'ABCD'[q.a]}（${esc(q.o[q.a])}）</div>
-          <div class="exp-text">💡 ${esc(q.e)}</div>
-          <div style="margin-top:12px"><button class="btn btn-main btn-mini" id="btn-next" style="min-width:140px">继续战斗 →</button></div>
-        </div>`;
-      $('#btn-next').onclick = ()=>{ sfx.click(); next(); };
-    }
-    if(session.hearts<=0){
-      setTimeout(showDeath, 1100);
+  const n = session.questions.length;
+  const isBoss = Q.isBoss;
+  session.combo++;
+  session.maxCombo = Math.max(session.maxCombo, session.combo);
+  session.correct++;
+  if(session.combo>=5) unlockAch('combo5');
+  if(session.combo===5 && !session.fever){
+    session.fever = true;
+    document.body.classList.add('fever');
+    toast('🔥 FEVER TIME！金币双倍！');
+    sfx.fever(); confetti(16);
+  }
+  const fast = (Date.now() - Q.startedAt) < 10000;
+  const base = isBoss ? 20 : 10;
+  const comboBonus = session.combo>=2 ? Math.min((session.combo-1)*2, 10) : 0;
+  const gain = base + comboBonus;
+  session.score += gain;
+  let coinGain = base + (session.combo>=2 ? Math.min((session.combo-1)*5, 20) : 0);
+  if(fast) coinGain += 10;
+  if(session.fever) coinGain *= 2;
+  session.coinsThisRun += coinGain;
+  addCoins(coinGain, true);
+  state.modeWins[Q.modeId] = (state.modeWins[Q.modeId]||0) + 1;
+  if(MODES.every(m=>(state.modeWins[m.id]||0)>=1)) unlockAch('gamer_all');
+  if(MODES.reduce((t,m)=>t+(state.modeWins[m.id]||0),0) >= 50) unlockAch('veteran');
+  save();
+  sfx.correct(); sfx.coin();
+  if(session.combo>=2) sfx.combo();
+  if(fast){ sfx.fast(); toast('⚡ 快攻奖励 +10 金币！'); }
+  if(isBoss){ sfx.explosion(); confetti(30); toast('🐉 BOSS 击败！双倍金币到手！'); }
+  updateComboPill();
+  const sn = $('#score-now'); if(sn) sn.textContent = session.score;
+  if(session.mode==='wrong'){
+    const k = state.wrong.indexOf(q.id);
+    if(k>-1){
+      const had = state.wrong.length;
+      state.wrong.splice(k,1); save(); session.mastered++;
+      toast('✅ 已掌握！从错题本移除');
+      if(had>=5 && state.wrong.length===0) unlockAch('wrong_clear');
     }
   }
+  if(!Q.wrongHit){
+    setTimeout(()=>{ if(session) next(); }, 900);
+  } else {
+    showAfter('wrong');
+  }
+}
+
+function engineWrong(){
+  if(!session || !Q || Q.done) return;
+  Q.wrongHit = true;
+  if(session.mode!=='wrong' && state.wrong.indexOf(qid())===-1){
+    state.wrong.push(qid()); save();
+  }
+  if(session.shieldArmed){
+    session.shieldArmed = false;
+    toast('🛡️ 护盾抵挡了伤害！连击保持');
+    sfx.click(); renderPropBar();
+    return;
+  }
+  session.combo = 0;
+  if(session.fever){ session.fever = false; document.body.classList.remove('fever'); }
+  loseHeart();
+  sfx.wrong();
+  updateComboPill();
+  if(session.hearts<=0){
+    Q.done = true; clearTimer(); stopEngine();
+    setTimeout(showDeath, 1000);
+  }
+}
+
+function onTimeout(){
+  if(!session || !Q || Q.done) return;
+  Q.done = true; clearTimer(); stopEngine();
+  if(session.mode!=='wrong' && state.wrong.indexOf(qid())===-1){
+    state.wrong.push(qid()); save();
+  }
+  session.combo = 0;
+  if(session.fever){ session.fever = false; document.body.classList.remove('fever'); }
+  updateComboPill();
+  loseHeart();
+  sfx.wrong();
+  showAfter('timeout');
+  if(session.hearts<=0) setTimeout(showDeath, 1000);
+}
+
+function showAfter(kind){
+  const q = session.questions[session.idx];
+  const after = $('#after');
+  if(!after) return;
+  after.innerHTML = `
+    ${kind==='timeout' ? '<span class="timeout-tag">⏰ 时间到！</span>' : ''}
+    ${kind==='skip' ? '<span class="timeout-tag" style="background:#fff4d6;border-color:#f0b429;color:#9a6b00">⏭️ 已使用跳过卡</span>' : ''}
+    ${kind==='wrong' ? '<span class="timeout-tag">❌ 有点可惜，记住这道题！</span>' : ''}
+    <div class="explain">
+      <div class="ans-line">✅ 正确答案：${'ABCD'[q.a]}（${esc(q.o[q.a])}）</div>
+      <div class="exp-text">💡 ${esc(q.e)}</div>
+      <div style="margin-top:12px"><button class="btn btn-main btn-mini" id="btn-next" style="min-width:150px">继续 →</button></div>
+    </div>`;
+  $('#btn-next').onclick = ()=>{ sfx.click(); if(session.hearts<=0) showDeath(); else next(); };
 }
 
 function next(){
   session.idx++;
   session.shieldArmed = false;
   session.usedThisQ = {};
+  Q = null;
+  document.body.classList.remove('fever');
+  session.fever = false;
   if(session.hearts<=0) return;
   if(session.idx >= session.questions.length){ finish(false); return; }
   renderQuiz();
@@ -1004,8 +1193,10 @@ function next(){
 
 /* ---------- 阵亡 ---------- */
 function showDeath(){
-  clearTimer();
+  clearTimer(); stopEngine();
+  document.body.classList.remove('fever');
   sfx.sad();
+  if(document.getElementById('death-ov')) return;
   app.insertAdjacentHTML('beforeend', `
   <div class="overlay" id="death-ov">
     <div class="death-card">
@@ -1025,7 +1216,7 @@ function showDeath(){
       session.hearts = 3;
       $('#death-ov').remove();
       sfx.revive();
-      toast('🧪 复活成功！恢复 3 颗心，继续战斗！');
+      toast('🧪 复活成功！恢复 3 颗心，继续挑战！');
       renderQuiz();
     };
   }
@@ -1034,7 +1225,8 @@ function showDeath(){
 
 /* ---------- 结算 ---------- */
 function finish(failed){
-  clearTimer();
+  clearTimer(); stopEngine();
+  document.body.classList.remove('fever');
   const n = session.questions.length;
   const ratio = session.correct / n;
 
@@ -1123,7 +1315,7 @@ function finish(failed){
         <span>答对 <b>${session.correct}/${n}</b></span>
         <span>正确率 <b>${Math.round(ratio*100)}%</b></span>
         <span>最高连击 <b>🔥${session.maxCombo}</b></span>
-        <span>战斗金币 <b>💰${session.coinsThisRun}</b></span>
+        <span>金币 <b>💰${session.coinsThisRun}</b></span>
       </div>
       ${passed ? `
       <div class="chest-zone">
@@ -1251,7 +1443,7 @@ function renderShop(){
         </div>`;
       }).join('')}
     </div>
-    <div class="map-tip" style="margin-top:14px">金币来源：答对+10（连击/快攻/Boss有加成）· 通关宝箱 · 失败安慰奖</div>
+    <div class="map-tip" style="margin-top:14px">金币来源：答对+10（连击/快攻/FEVER/Boss 有加成）· 通关宝箱 · 失败安慰奖</div>
   </div>`;
   $('#back').onclick = ()=>{ sfx.click(); renderHome(); };
   document.querySelectorAll('[data-buy]').forEach(b=>{
@@ -1307,7 +1499,7 @@ function renderAch(){
         </div>`;
       }).join('')}
     </div>
-    <div class="map-tip" style="margin-top:14px">集齐 10 枚成就，成为真正的七年级学神！👑</div>
+    <div class="map-tip" style="margin-top:14px">集齐 12 枚成就，成为真正的七年级学神！👑</div>
   </div>`;
   $('#back').onclick = ()=>{ sfx.click(); renderHome(); };
 }
@@ -1361,6 +1553,396 @@ function toast(msg){
   if(toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>t.remove(), 1800);
 }
+
+/* =====================================================================
+ * 六个小游戏引擎
+ * ===================================================================== */
+
+/* 🐹 打地鼠：答案从洞里顶出，点中正确的 */
+ENGINE_FACTORIES.mole = function(ctx){
+  const stage = ctx.stage;
+  const grid = document.createElement('div'); grid.className = 'mole-grid'; stage.appendChild(grid);
+  const holes = [];
+  for(let i=0;i<9;i++){
+    const d = document.createElement('div'); d.className = 'mole-hole'; grid.appendChild(d);
+    holes.push({ el:d, mole:null, busy:false, oi:-1 });
+  }
+  let alive = true;
+  const timers = new Set();
+  const enabledIdx = ()=>[0,1,2,3].filter(i=>ctx.enabled[i]);
+  let queue = shuffle(enabledIdx());
+  function later(fn, ms){ const t = setTimeout(()=>{ timers.delete(t); if(alive) fn(); }, ms); timers.add(t); }
+  function retract(hole){
+    const m = hole.mole; if(!m) return;
+    hole.mole = null;
+    m.classList.remove('up');
+    later(()=>{ m.remove(); }, 260);
+    later(()=>{ hole.busy = false; }, 300);
+  }
+  function popOne(){
+    if(!alive) return;
+    const free = holes.filter(h=>!h.busy);
+    if(!free.length) return;
+    if(!queue.length) queue = shuffle(enabledIdx());
+    if(!queue.length) return;
+    const oi = queue.shift();
+    if(!ctx.enabled[oi]) return popOne();
+    const hole = free[Math.floor(Math.random()*free.length)];
+    hole.busy = true; hole.oi = oi;
+    const m = document.createElement('div'); m.className = 'mole up';
+    m.innerHTML = `<span class="cl" style="-webkit-line-clamp:3"><b>${'ABCD'[oi]}.</b> ${esc(ctx.q.o[oi])}</span>`;
+    m.addEventListener('pointerdown', (e)=>{
+      e.stopPropagation();
+      if(!alive || hole.mole!==m) return;
+      if(oi===ctx.q.a){ m.classList.add('correct'); sfx.whack(); ctx.onWin(); }
+      else { m.classList.add('wrong'); sfx.whack(); ctx.onWrong(); retract(hole); }
+    });
+    hole.el.appendChild(m); hole.mole = m;
+    later(()=>{ if(hole.mole===m) retract(hole); }, Math.max(800, 1300/ctx.scale));
+  }
+  const int = setInterval(popOne, Math.max(480, 820/ctx.scale));
+  popOne();
+  return {
+    stop(){ alive = false; clearInterval(int); timers.forEach(t=>clearTimeout(t)); },
+    disableOpt(i){
+      queue = queue.filter(x=>x!==i);
+      holes.forEach(h=>{ if(h.mole && h.oi===i) retract(h); });
+    }
+  };
+};
+
+/* 🫧 戳泡泡：泡泡不断上飘，戳破正确的 */
+ENGINE_FACTORIES.bubble = function(ctx){
+  const stage = ctx.stage;
+  const wrap = document.createElement('div'); wrap.className = 'bubble-wrap'; stage.appendChild(wrap);
+  let alive = true, raf = 0, lastTs = 0, tAcc = 0;
+  const bubbles = [];
+  function spawn(oi, delayIdx){
+    const el = document.createElement('div'); el.className = 'bubble';
+    el.innerHTML = `<div class="bubble-in"><span class="cl" style="-webkit-line-clamp:3"><b>${'ABCD'[oi]}.</b> ${esc(ctx.q.o[oi])}</span></div>`;
+    wrap.appendChild(el);
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const b = {
+      oi, el,
+      baseX: (0.06+Math.random()*0.8) * Math.max(60, w-104),
+      y: h + 50 + delayIdx*46,
+      vy: (52+Math.random()*30)*ctx.scale,
+      phase: Math.random()*Math.PI*2,
+      dead: false
+    };
+    el.style.transform = `translate(${b.baseX}px, ${b.y}px)`;
+    el.addEventListener('pointerdown', ()=>{
+      if(!alive || b.dead) return;
+      const inn = el.querySelector('.bubble-in');
+      b.dead = true;
+      if(b.oi===ctx.q.a){ inn.classList.add('popped'); sfx.pop(); ctx.onWin(); }
+      else {
+        inn.classList.add('burst'); sfx.pop(); ctx.onWrong();
+        setTimeout(()=>{ el.remove(); }, 380);
+        setTimeout(()=>{ if(alive && ctx.enabled[b.oi]) spawn(b.oi, -1); }, 700);
+      }
+    });
+    bubbles.push(b);
+  }
+  function loop(ts){
+    if(!alive) return;
+    if(!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts-lastTs)/1000); lastTs = ts; tAcc += dt;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    bubbles.forEach(b=>{
+      if(b.dead) return;
+      b.y -= b.vy*dt;
+      if(b.y < -110){ b.y = h + 50; b.baseX = (0.06+Math.random()*0.8)*Math.max(60, w-104); }
+      const x = Math.max(2, Math.min(w-100, b.baseX + Math.sin(tAcc*1.35 + b.phase)*26));
+      b.el.style.transform = `translate(${x}px, ${b.y}px)`;
+    });
+    raf = requestAnimationFrame(loop);
+  }
+  [0,1,2,3].forEach(i=>{ if(ctx.enabled[i]) spawn(i, i); });
+  raf = requestAnimationFrame(loop);
+  return {
+    stop(){ alive = false; cancelAnimationFrame(raf); },
+    disableOpt(i){ const b = bubbles.find(x=>x.oi===i && !x.dead); if(b){ b.dead = true; b.el.remove(); } }
+  };
+};
+
+/* 🍉 切水果：水果抛起来，滑动切开正确的 */
+ENGINE_FACTORIES.slice = function(ctx){
+  const stage = ctx.stage;
+  let alive = true, raf = 0, lastTs = 0;
+  const fruits = [];
+  const EMOJI = ['🍉','🍊','🍎','🍇','🍓','🍋','🍑','🥝'];
+  function toss(oi){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const el = document.createElement('div'); el.className = 'fruit';
+    const emo = EMOJI[Math.floor(Math.random()*EMOJI.length)];
+    el.innerHTML = `<span class="f-emoji">${emo}</span><span class="f-label"><b>${'ABCD'[oi]}.</b> ${esc(ctx.q.o[oi])}</span>`;
+    stage.appendChild(el);
+    const cx = (0.12+Math.random()*0.76)*w;
+    const f = {
+      oi, el, cx, cy: h+46,
+      vx: (w*0.5-cx)*(0.35+Math.random()*0.45),
+      vy: -(540+Math.random()*150)*ctx.scale,
+      rot: Math.random()*40-20,
+      vr: Math.random()*180-90,
+      dead: false, r: 44
+    };
+    el.style.transform = `translate(${f.cx}px, ${f.cy}px) rotate(${f.rot}deg)`;
+    fruits.push(f);
+  }
+  function cutFx(f){
+    const emo = f.el.querySelector('.f-emoji').textContent;
+    const mk = (cls)=>{
+      const d = document.createElement('div');
+      d.className = 'fruit-half '+cls;
+      d.style.setProperty('--tx', f.cx+'px');
+      d.style.setProperty('--ty', f.cy+'px');
+      d.innerHTML = `<span class="f-emoji">${emo}</span>`;
+      stage.appendChild(d);
+      setTimeout(()=>d.remove(), 540);
+    };
+    mk('half-l'); mk('half-r');
+  }
+  function cut(f){
+    if(f.dead) return;
+    f.dead = true; f.el.remove(); sfx.slice(); cutFx(f);
+    if(f.oi===ctx.q.a){ ctx.onWin(); }
+    else { ctx.onWrong(); }
+    setTimeout(()=>{ if(alive && ctx.enabled[f.oi]) toss(f.oi); }, 700+Math.random()*500);
+  }
+  function loop(ts){
+    if(!alive) return;
+    if(!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts-lastTs)/1000); lastTs = ts;
+    const h = stage.clientHeight;
+    fruits.forEach(f=>{
+      if(f.dead) return;
+      f.vy += 1050*ctx.scale*dt;
+      f.cx += f.vx*dt; f.cy += f.vy*dt; f.rot += f.vr*dt;
+      if(f.cy > h+80){
+        f.dead = true; f.el.remove();
+        setTimeout(()=>{ if(alive && ctx.enabled[f.oi]) toss(f.oi); }, 500+Math.random()*500);
+        return;
+      }
+      f.el.style.transform = `translate(${f.cx}px, ${f.cy}px) rotate(${f.rot}deg)`;
+    });
+    raf = requestAnimationFrame(loop);
+  }
+  let pdown = false, lx = 0, ly = 0;
+  function pt(e){ const r = stage.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+  function tryHit(x, y, px, py){
+    fruits.forEach(f=>{
+      if(f.dead) return;
+      if(px!==undefined){ if(segHit(px, py, x, y, f.cx, f.cy, f.r+8)) cut(f); }
+      else if((x-f.cx)*(x-f.cx)+(y-f.cy)*(y-f.cy) <= (f.r+8)*(f.r+8)) cut(f);
+    });
+  }
+  const onDown = (e)=>{ if(!alive) return; pdown = true; const p = pt(e); lx = p.x; ly = p.y; tryHit(p.x, p.y); };
+  const onMove = (e)=>{ if(!alive || !pdown) return; const p = pt(e); tryHit(p.x, p.y, lx, ly); lx = p.x; ly = p.y; };
+  const onUp = ()=>{ pdown = false; };
+  stage.addEventListener('pointerdown', onDown);
+  stage.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  [0,1,2,3].forEach(i=>{ if(ctx.enabled[i]) setTimeout(()=>{ if(alive) toss(i); }, i*230); });
+  raf = requestAnimationFrame(loop);
+  return {
+    stop(){ alive = false; cancelAnimationFrame(raf); window.removeEventListener('pointerup', onUp); },
+    disableOpt(i){ const f = fruits.find(x=>x.oi===i && !x.dead); if(f){ f.dead = true; f.el.remove(); } }
+  };
+};
+
+/* 🧺 接接乐：箱子从天而降，移动篮子接住正确的 */
+ENGINE_FACTORIES.grab = function(ctx){
+  const stage = ctx.stage;
+  const line = document.createElement('div'); line.className = 'catch-line'; stage.appendChild(line);
+  const basket = document.createElement('div'); basket.className = 'basket'; basket.textContent = '🧺'; stage.appendChild(basket);
+  let bx = stage.clientWidth/2, alive = true, raf = 0, lastTs = 0, tAcc = 0;
+  function placeBasket(){
+    bx = Math.max(40, Math.min(stage.clientWidth-40, bx));
+    basket.style.transform = `translate(${bx}px, 0)`;
+  }
+  placeBasket();
+  const crates = [];
+  function spawn(oi, k){
+    const el = document.createElement('div'); el.className = 'crate';
+    el.innerHTML = `<div class="crate-in"><span class="cl" style="-webkit-line-clamp:2"><b>${'ABCD'[oi]}.</b> ${esc(ctx.q.o[oi])}</span></div>`;
+    stage.appendChild(el);
+    crates.push({
+      oi, el,
+      baseX: (0.1+Math.random()*0.8)*stage.clientWidth,
+      y: -70-k*110,
+      vy: (105+Math.random()*55)*ctx.scale,
+      phase: Math.random()*Math.PI*2,
+      dead: false
+    });
+  }
+  function respawn(c){
+    c.dead = false;
+    c.baseX = (0.1+Math.random()*0.8)*stage.clientWidth;
+    c.y = -70;
+    c.vy = (105+Math.random()*55)*ctx.scale;
+    c.phase = Math.random()*Math.PI*2;
+    c.el.classList.remove('bad','caught');
+  }
+  function loop(ts){
+    if(!alive) return;
+    if(!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts-lastTs)/1000); lastTs = ts; tAcc += dt;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const basketY = H-70;
+    crates.forEach(c=>{
+      if(c.dead) return;
+      c.y += c.vy*dt;
+      const x = Math.max(64, Math.min(W-64, c.baseX + Math.sin(tAcc*1.2 + c.phase)*28));
+      c.el.style.transform = `translate(${x}px, ${c.y}px)`;
+      if(c.y+25 >= basketY && c.y+25 <= basketY+30 && Math.abs(x-bx) < 64){
+        c.dead = true;
+        if(c.oi===ctx.q.a){ c.el.classList.add('caught'); sfx.grab(); ctx.onWin(); }
+        else { c.el.classList.add('bad'); sfx.hit(); ctx.onWrong(); setTimeout(()=>{ if(alive && ctx.enabled[c.oi]) respawn(c); }, 600); }
+        return;
+      }
+      if(c.y > H+60){
+        c.dead = true;
+        setTimeout(()=>{ if(alive && ctx.enabled[c.oi]) respawn(c); }, 350);
+      }
+    });
+    raf = requestAnimationFrame(loop);
+  }
+  const onMove = (e)=>{ if(!alive) return; const r = stage.getBoundingClientRect(); bx = e.clientX-r.left; placeBasket(); };
+  const onKey = (e)=>{
+    if(!alive) return;
+    if(e.key==='ArrowLeft'){ bx -= 48; placeBasket(); }
+    if(e.key==='ArrowRight'){ bx += 48; placeBasket(); }
+  };
+  stage.addEventListener('pointermove', onMove);
+  stage.addEventListener('pointerdown', onMove);
+  window.addEventListener('keydown', onKey);
+  [0,1,2,3].forEach(i=>{ if(ctx.enabled[i]) spawn(i, i); });
+  raf = requestAnimationFrame(loop);
+  return {
+    stop(){ alive = false; cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); },
+    disableOpt(i){ const c = crates.find(x=>x.oi===i && !x.dead); if(c){ c.dead = true; c.el.remove(); } }
+  };
+};
+
+/* 🃏 翻牌猜猜：翻开卡片找正确答案，翻错扣 3 秒 */
+ENGINE_FACTORIES.flip = function(ctx){
+  const stage = ctx.stage;
+  const grid = document.createElement('div'); grid.className = 'flip-grid'; stage.appendChild(grid);
+  let alive = true;
+  const cards = [];
+  [0,1,2,3].forEach(i=>{
+    const card = document.createElement('div'); card.className = 'flip-card';
+    card.innerHTML = `
+      <div class="flip-inner">
+        <div class="flip-face flip-back">❓</div>
+        <div class="flip-face flip-front"><b style="color:#6a5ce0">${'ABCD'[i]}.</b><span class="cl" style="-webkit-line-clamp:4">${esc(ctx.q.o[i])}</span></div>
+      </div>`;
+    grid.appendChild(card);
+    const c = { i, el:card, open:false };
+    card.addEventListener('pointerdown', (e)=>{
+      e.stopPropagation();
+      if(!alive || c.open || !ctx.enabled[i]) return;
+      c.open = true; card.classList.add('open'); sfx.flip();
+      if(i===ctx.q.a){
+        card.classList.add('win');
+        setTimeout(()=>{ if(alive) ctx.onWin(); }, 380);
+      } else {
+        card.classList.add('badk');
+        ctx.onWrong(); ctx.onPenalty(3);
+        setTimeout(()=>{
+          if(alive && !card.classList.contains('discarded')){
+            c.open = false; card.classList.remove('open','badk');
+          }
+        }, 780);
+      }
+    });
+    cards.push(c);
+  });
+  return {
+    stop(){ alive = false; },
+    disableOpt(i){
+      const c = cards.find(x=>x.i===i);
+      if(c){ c.open = true; c.el.classList.add('open','discarded'); }
+    }
+  };
+};
+
+/* 🎯 急停指针：指针左右扫，停在正确答案区域 */
+ENGINE_FACTORIES.stop = function(ctx){
+  const stage = ctx.stage;
+  const wrap = document.createElement('div'); wrap.className = 'stop-wrap'; stage.appendChild(wrap);
+  const track = document.createElement('div'); track.className = 'stop-track';
+  const zoneEls = [];
+  const order = shuffle([0,1,2,3]);
+  order.forEach(i=>{
+    const z = document.createElement('div'); z.className = 'stop-zone';
+    z.innerHTML = `<b>${'ABCD'[i]}</b><span class="cl" style="-webkit-line-clamp:3">${esc(ctx.q.o[i])}</span>`;
+    track.appendChild(z);
+    zoneEls.push({ i, el:z });
+  });
+  const needle = document.createElement('div'); needle.className = 'stop-needle';
+  track.appendChild(needle);
+  wrap.appendChild(track);
+  const btn = document.createElement('button'); btn.className = 'stop-btn'; btn.textContent = '🛑 停！';
+  wrap.appendChild(btn);
+  let alive = true, running = true, raf = 0, t0 = performance.now();
+  const period = Math.max(900, 1500/ctx.scale);
+  function loop(ts){
+    if(!alive) return;
+    if(running){
+      const w = track.clientWidth - 6;
+      const p = triWave(ts-t0, period);
+      needle.style.left = (p*w)+'px';
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function judge(){
+    if(!alive || !running) return;
+    running = false;
+    const tr = track.getBoundingClientRect();
+    const nx = tr.left + needle.offsetLeft + 2.5;
+    let hit = null, best = 1e9;
+    zoneEls.forEach(z=>{
+      if(z.el.style.display==='none') return;
+      const r = z.el.getBoundingClientRect();
+      if(r.width<=0) return;
+      const mid = (r.left+r.right)/2;
+      const d = Math.abs(nx-mid);
+      if(nx>=r.left && nx<=r.right && d<best){ best = d; hit = z; }
+    });
+    if(!hit){
+      zoneEls.forEach(z=>{
+        if(z.el.style.display==='none') return;
+        const r = z.el.getBoundingClientRect();
+        if(r.width<=0) return;
+        const d = Math.abs(nx-(r.left+r.right)/2);
+        if(d<best){ best = d; hit = z; }
+      });
+    }
+    if(!hit){ running = true; t0 = performance.now(); return; }
+    if(hit.i===ctx.q.a){
+      hit.el.classList.add('win'); sfx.correct();
+      setTimeout(()=>{ if(alive) ctx.onWin(); }, 320);
+    } else {
+      hit.el.classList.add('bad');
+      sfx.tick(); ctx.onWrong();
+      setTimeout(()=>{
+        if(alive){
+          zoneEls.forEach(z=>z.el.classList.remove('bad'));
+          running = true; t0 = performance.now();
+        }
+      }, 680);
+    }
+  }
+  btn.addEventListener('pointerdown', (e)=>{ e.stopPropagation(); judge(); });
+  stage.addEventListener('pointerdown', ()=>{ if(alive) judge(); });
+  raf = requestAnimationFrame(loop);
+  return {
+    stop(){ alive = false; cancelAnimationFrame(raf); },
+    disableOpt(i){ const z = zoneEls.find(x=>x.i===i); if(z) z.el.style.display = 'none'; }
+  };
+};
 
 /* ---------- 启动 ---------- */
 renderHome();
