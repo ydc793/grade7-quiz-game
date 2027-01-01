@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>七年级学科大闯关 · 人教版益智挑战</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { -webkit-text-size-adjust:100%; }
+body {
+  font-family:'PingFang SC','Microsoft YaHei','Segoe UI',system-ui,sans-serif;
+  background:linear-gradient(135deg,#5b5ce2 0%,#8455f0 48%,#b44fe0 100%);
+  min-height:100vh; color:#2b2b45; overflow-x:hidden;
+}
+body::before, body::after {
+  content:''; position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+}
+body::before { width:340px; height:340px; background:rgba(255,255,255,.08); top:-120px; right:-100px; }
+body::after  { width:260px; height:260px; background:rgba(255,255,255,.07); bottom:-90px; left:-80px; }
+#app { position:relative; z-index:1; max-width:620px; margin:0 auto; padding:18px 16px 30px; min-height:100vh; display:flex; flex-direction:column; }
+.screen { flex:1; display:flex; flex-direction:column; animation:fadein .35s ease; }
+@keyframes fadein { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+
+.card { background:#fff; border-radius:20px; box-shadow:0 12px 32px rgba(28,18,80,.28); padding:22px 20px; }
+.row { display:flex; align-items:center; gap:10px; }
+.grow { flex:1; }
+
+/* ---------- 首页 ---------- */
+.hero { text-align:center; padding:34px 20px 26px; color:#fff; }
+.hero .logo { font-size:56px; line-height:1; display:inline-block; animation:bob 2.6s ease-in-out infinite; }
+@keyframes bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+.hero h1 { font-size:30px; letter-spacing:2px; margin:10px 0 6px; text-shadow:0 3px 10px rgba(0,0,0,.2); }
+.hero .sub { font-size:14px; opacity:.92; }
+.stat-row { display:flex; gap:10px; margin-top:18px; }
+.stat { flex:1; background:rgba(255,255,255,.16); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,.25); border-radius:14px; padding:10px 6px; color:#fff; }
+.stat b { display:block; font-size:20px; }
+.stat span { font-size:12px; opacity:.9; }
+.menu { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+.btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; border:none; border-radius:16px; padding:15px 18px;
+  font-size:17px; font-weight:600; font-family:inherit; cursor:pointer;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:active { transform:scale(.97); }
+.btn-main { background:linear-gradient(135deg,#ff9a3d,#ff5e62); color:#fff; box-shadow:0 8px 20px rgba(255,94,98,.4); }
+.btn-green { background:linear-gradient(135deg,#34c77b,#0ea55f); color:#fff; box-shadow:0 8px 20px rgba(14,165,95,.35); }
+.btn-purple { background:linear-gradient(135deg,#a55eea,#7d3cf0); color:#fff; box-shadow:0 8px 20px rgba(125,60,240,.35); }
+.btn-gray { background:#f1f2fa; color:#5a5a78; }
+.btn-outline { background:#fff; color:#6a5ce0; border:2px solid #c9c6f5; }
+.btn-mini { width:auto; padding:8px 14px; font-size:14px; border-radius:12px; }
+.home-footer { text-align:center; color:rgba(255,255,255,.75); font-size:12px; margin-top:18px; line-height:1.7; }
+
+/* ---------- 关卡列表 ---------- */
+.page-head { display:flex; align-items:center; gap:10px; margin:4px 0 14px; color:#fff; }
+.page-head h2 { font-size:21px; flex:1; }
+.icon-btn { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); color:#fff; width:38px; height:38px; border-radius:12px; font-size:17px; cursor:pointer; }
+.level-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.lvl {
+  background:#fff; border-radius:18px; padding:14px; cursor:pointer; position:relative;
+  box-shadow:0 6px 16px rgba(28,18,80,.18); border:none; text-align:left; font-family:inherit;
+  transition:transform .12s ease; overflow:hidden;
+}
+.lvl:active { transform:scale(.97); }
+.lvl.locked { opacity:.55; cursor:not-allowed; filter:grayscale(.5); }
+.lvl .tag { display:inline-block; font-size:11px; color:#fff; padding:3px 8px; border-radius:20px; margin-bottom:8px; font-weight:600; }
+.lvl h3 { font-size:16px; margin-bottom:4px; color:#26264a; }
+.lvl p { font-size:12px; color:#8a8aa6; line-height:1.5; }
+.lvl .stars { margin-top:8px; font-size:15px; letter-spacing:2px; }
+.lvl .lock-ic { position:absolute; top:12px; right:12px; font-size:16px; }
+.lvl.mix-card { grid-column:1 / -1; background:linear-gradient(135deg,#2d2a5e,#4b2a86); color:#fff; }
+.lvl.mix-card h3 { color:#fff; }
+.lvl.mix-card p { color:rgba(255,255,255,.75); }
+.tip-line { color:rgba(255,255,255,.85); font-size:12px; text-align:center; margin:14px 0 0; }
+
+/* ---------- 答题页 ---------- */
+.quiz-top { display:flex; align-items:center; gap:10px; color:#fff; margin-bottom:12px; }
+.chip { font-size:12px; font-weight:600; color:#fff; padding:4px 10px; border-radius:20px; }
+.score-pill { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.3); border-radius:20px; padding:4px 12px; font-size:13px; font-weight:600; }
+.combo-pill { background:#ff5e62; border-radius:20px; padding:4px 12px; font-size:13px; font-weight:700; color:#fff; animation:pop .25s ease; }
+.progress-wrap { background:rgba(255,255,255,.25); border-radius:20px; height:8px; overflow:hidden; margin-bottom:6px; }
+.progress-fill { height:100%; background:linear-gradient(90deg,#ffd66b,#ff9a3d); border-radius:20px; transition:width .3s ease; }
+.q-counter { text-align:right; font-size:12px; color:rgba(255,255,255,.85); margin-bottom:10px; }
+.timer-wrap { height:6px; background:rgba(255,255,255,.25); border-radius:20px; overflow:hidden; margin-bottom:14px; }
+.timer-fill { height:100%; border-radius:20px; background:#7bed8d; }
+.timer-fill.warn { background:#ffc93d; }
+.timer-fill.danger { background:#ff5e62; }
+.q-card { padding:20px 18px; }
+.q-text { font-size:18px; line-height:1.7; font-weight:600; color:#26264a; white-space:pre-wrap; }
+.opts { display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+.opt {
+  display:flex; gap:10px; align-items:flex-start; width:100%; text-align:left;
+  background:#f6f7ff; border:2px solid #e3e6ff; border-radius:14px; padding:13px 14px;
+  font-size:16px; line-height:1.55; color:#33334f; cursor:pointer; font-family:inherit;
+  transition:all .15s ease;
+}
+.opt:active { transform:scale(.98); }
+.opt .letter { font-weight:700; color:#6a5ce0; flex-shrink:0; }
+.opt.correct { background:#e8f9ee; border-color:#2fb96b; }
+.opt.wrong { background:#fdecec; border-color:#e5484d; animation:shake .4s ease; }
+.opt.dim { opacity:.5; }
+.opt:disabled { cursor:default; }
+@keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-7px);} 40%{transform:translateX(7px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
+.explain { background:#fffbe6; border:2px solid #ffe58f; border-radius:14px; padding:14px 16px; margin-top:14px; animation:slideup .3s ease; }
+.explain .ans-line { font-weight:700; color:#2b8a52; margin-bottom:6px; font-size:15px; }
+.explain .exp-text { font-size:14px; color:#5d5a3e; line-height:1.75; }
+.float-score { position:absolute; font-size:22px; font-weight:800; color:#22b45e; pointer-events:none; animation:floatup 1s ease forwards; z-index:5; }
+@keyframes floatup { 0%{opacity:0; transform:translateY(6px) scale(.8);} 25%{opacity:1;} 100%{opacity:0; transform:translateY(-42px) scale(1.15);} }
+.timeout-tag { display:inline-block; background:#fdecec; color:#e5484d; border:1px solid #f5b5b7; border-radius:8px; padding:2px 8px; font-size:12px; font-weight:600; margin-bottom:8px; }
+
+/* ---------- 结算页 ---------- */
+.result-card { text-align:center; padding:26px 20px; }
+.result-card .stars-line { font-size:44px; letter-spacing:10px; margin:8px 0 4px; min-height:52px; }
+.result-card .star { display:inline-block; opacity:.18; filter:grayscale(1); transform:scale(.6); }
+.result-card .star.lit { animation:star-pop .45s ease forwards; }
+@keyframes star-pop { 0%{opacity:0; transform:scale(.2) rotate(-40deg);} 60%{transform:scale(1.35) rotate(8deg);} 100%{opacity:1; transform:scale(1) rotate(0); filter:none;} }
+.result-title { font-size:22px; font-weight:800; color:#26264a; }
+.result-score { font-size:52px; font-weight:900; background:linear-gradient(135deg,#ff9a3d,#ff5e62); -webkit-background-clip:text; background-clip:text; color:transparent; margin:6px 0; }
+.result-score small { font-size:18px; }
+.res-stats { display:flex; justify-content:center; gap:18px; margin:10px 0 18px; font-size:13px; color:#77779a; }
+.res-stats b { color:#26264a; font-size:16px; }
+.result-actions { display:flex; flex-direction:column; gap:10px; }
+
+/* ---------- 错题本 ---------- */
+.wrong-item { background:#fff; border-radius:16px; padding:14px 16px; margin-bottom:10px; box-shadow:0 5px 14px rgba(28,18,80,.15); }
+.wrong-item .wq { font-size:15px; font-weight:600; line-height:1.65; color:#26264a; margin-bottom:8px; white-space:pre-wrap; }
+.wrong-item .wa { font-size:13px; line-height:1.7; border-radius:8px; padding:6px 10px; margin:4px 0; }
+.wa.your { background:#fdecec; color:#c0333d; }
+.wa.right { background:#e8f9ee; color:#1d7a46; }
+.wrong-item .we { font-size:13px; color:#6b6a52; line-height:1.7; border-top:1px dashed #e8e8ef; padding-top:8px; margin-top:6px; }
+.empty-box { text-align:center; padding:44px 20px; color:#fff; }
+.empty-box .big { font-size:52px; }
+.empty-box p { margin-top:10px; opacity:.9; font-size:15px; }
+
+/* ---------- 通用 ---------- */
+.toast {
+  position:fixed; left:50%; bottom:38px; transform:translateX(-50%);
+  background:rgba(20,20,40,.88); color:#fff; font-size:14px;
+  padding:10px 20px; border-radius:30px; z-index:99; animation:toastin .25s ease;
+  max-width:86vw; text-align:center;
+}
+@keyframes toastin { from{opacity:0; transform:translate(-50%,12px);} to{opacity:1; transform:translate(-50%,0);} }
+#confetti-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:90; }
+.confetti { position:absolute; top:-16px; width:10px; height:14px; border-radius:2px; animation:fall 2.4s linear forwards; }
+@keyframes fall { to { transform:translateY(110vh) rotate(720deg); opacity:.7; } }
+.divider { height:1px; background:#ececf5; margin:16px 0; }
+.mini-note { font-size:12px; color:#9a9ab5; line-height:1.6; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="confetti-layer"></div>
+
+<script>
+'use strict';
+/* =====================================================
+ * 七年级学科大闯关（人教版）
+ * 数学(七上x3 + 七下x1) + 语文(x2) + 英语(x2) + 综合挑战
+ * ===================================================== */
+
+/* ---------- 题库 ---------- */
+const SUBJECT = {
+  math:    { label:'数学', icon:'➗', color:'#3b82f6' },
+  chinese: { label:'语文', icon:'📖', color:'#f59e0b' },
+  english: { label:'英语', icon:'🔤', color:'#10b981' },
+  mix:     { label:'综合', icon:'🎲', color:'#a855f7' }
+};
+
+const LEVELS = [
+{ id:1, subject:'math', name:'有理数', stage:'七年级上册', desc:'相反数 · 绝对值 · 加减乘除 · 科学记数法',
+  questions:[
+  { q:'-2 的相反数是（　）', o:['-2','2','1/2','-1/2'], a:1, e:'只有符号不同的两个数互为相反数。-2 的相反数是 2，记作 -(-2)=2。' },
+  { q:'|-6| =（　）', o:['-6','6','±6','1/6'], a:1, e:'一个负数的绝对值是它的相反数，所以 |-6| = 6。绝对值具有非负性。' },
+  { q:'计算：(-3) + 7 =（　）', o:['-10','4','10','-4'], a:1, e:'异号两数相加，取绝对值较大的加数的符号，并用较大的绝对值减去较小的绝对值：7-3=4，结果为正。' },
+  { q:'计算：(-4) × (-5) =（　）', o:['-20','9','20','-9'], a:2, e:'两数相乘，同号得正，异号得负，并把绝对值相乘。"负负得正"，(-4)×(-5)=20。' },
+  { q:'在 -2.5、0、-1、2 这四个数中，最小的数是（　）', o:['-2.5','-1','0','2'], a:0, e:'有理数比较大小：正数大于 0，0 大于负数；两个负数比较，绝对值大的反而小。-2.5 < -1 < 0 < 2。' },
+  { q:'数轴上表示 -2 的点与表示 3 的点之间的距离是（　）', o:['1','-5','2','5'], a:3, e:'数轴上两点间的距离等于这两点所表示的数之差的绝对值：|3-(-2)| = 5。' },
+  { q:'若 a 与 b 互为相反数，则 a + b =（　）', o:['1','0','-1','2a'], a:1, e:'互为相反数的两个数相加得 0，这是相反数的重要性质。' },
+  { q:'用科学记数法表示 3600，正确的是（　）', o:['36×10²','0.36×10⁴','3.6×10³','3.6×10²'], a:2, e:'科学记数法写成 a×10ⁿ，其中 1≤|a|<10。3600 = 3.6×10³。A、B 中 a 不符合范围。' },
+  { q:'把 129500 精确到千位并用科学记数法表示，正确的是（　）', o:['1.29×10⁵','1.30×10⁵','13×10⁴','1.3×10⁵'], a:1, e:'精确到千位要看百位数字是 5，向千位进一得 130000，即 1.30×10⁵。末尾的 0 表示精确度，不能省略，所以 1.3×10⁵ 不准确。' },
+  { q:'下列说法正确的是（　）', o:['0 是正数','0 是负数','0 是整数','0 没有相反数'], a:2, e:'0 既不是正数，也不是负数，但 0 是整数，且 0 的相反数是 0。' }
+]},
+{ id:2, subject:'math', name:'整式与一元一次方程', stage:'七年级上册', desc:'单项式 · 同类项 · 去括号 · 解方程',
+  questions:[
+  { q:'单项式 -3x²y 的系数是（　）', o:['3','-3','2','-3x'], a:1, e:'单项式中的数字因数叫系数。-3x²y 的系数是 -3，次数是字母指数之和 2+1=3。' },
+  { q:'多项式 2x² - 3x + 1 的次数是（　）', o:['1','2','3','0'], a:1, e:'多项式的次数是最高次项的次数。2x² 是二次项，所以次数为 2。' },
+  { q:'合并同类项：3a + 2a =（　）', o:['5a²','6a','5a','a'], a:2, e:'合并同类项时，系数相加，字母和字母的指数不变：3a+2a=(3+2)a=5a。' },
+  { q:'去括号：-(a - 1) =（　）', o:['-a-1','a-1','-a+1','a+1'], a:2, e:'括号前是负号，去括号时括号内各项都要变号：-(a-1) = -a+1。' },
+  { q:'若 2x - 3 = 7，则 x =（　）', o:['3','5','2','10'], a:1, e:'移项得 2x = 7+3 = 10，系数化为 1，x = 5。' },
+  { q:'方程 3(x - 1) = 9 的解是（　）', o:['x=2','x=3','x=4','x=5'], a:2, e:'两边同除以 3 得 x-1=3，移项得 x=4。也可以先去括号：3x-3=9，3x=12，x=4。' },
+  { q:'比 a 的 2 倍大 3 的数是（　）', o:['2a-3','2a+3','3a+2','(a+3)/2'], a:1, e:'先表示"a 的 2 倍"得 2a，再"大 3"即加上 3，结果为 2a+3。' },
+  { q:'已知 x = 2 是方程 ax + 1 = 7 的解，则 a =（　）', o:['2','4','3','6'], a:2, e:'方程的解代入方程一定成立：2a+1=7，2a=6，a=3。' },
+  { q:'小明买了 3 支同样的笔花了 12 元，设一支笔 x 元，所列方程正确的是（　）', o:['3x = 12','x/3 = 12','x+3 = 12','3+x = 12'], a:0, e:'等量关系：单价×数量=总价。3 支笔每支 x 元，总价 3x 元，等于 12 元，即 3x=12，解得 x=4。' },
+  { q:'某数的 3 倍减去 2 等于 10，设某数为 x，所列方程是（　）', o:['3x+2=10','3x-2=10','x/3-2=10','3(x-2)=10'], a:1, e:'"3 倍减去 2"即 3x-2，等于 10，所以 3x-2=10，解得 x=4。' }
+]},
+{ id:3, subject:'math', name:'几何图形初步与数据收集', stage:'七年级上册', desc:'点线面体 · 角的计算 · 余角补角 · 调查方式',
+  questions:[
+  { q:'手电筒射出的光线可以近似看作（　）', o:['线段','射线','直线','折线'], a:1, e:'射线有一个端点，向一方无限延伸。手电筒的光由灯泡处射向远方，符合射线的特征。' },
+  { q:'圆柱的侧面展开图是（　）', o:['圆','三角形','长方形','梯形'], a:2, e:'沿圆柱的一条母线剪开，侧面展开是一个长方形，一边长等于底面圆的周长，另一边等于圆柱的高。' },
+  { q:'经过两点有且只有（　）条直线。', o:['0','1','2','3'], a:1, e:'这是直线的基本事实："两点确定一条直线"。' },
+  { q:'一个平角等于（　）', o:['90°','360°','180°','45°'], a:2, e:'1 周角 = 360°，1 平角 = 180°，1 直角 = 90°。' },
+  { q:'计算：90° - 28°36′ =（　）', o:['62°24′','61°24′','61°36′','62°36′'], a:1, e:'先把 90° 化为 89°60′（借 1° 化 60′），再相减：89°60′ - 28°36′ = 61°24′。' },
+  { q:'39° 的角的余角是（　）', o:['51°','49°','141°','61°'], a:0, e:'两角之和为 90° 时互为余角：90° - 39° = 51°。若和为 180° 则互为补角。' },
+  { q:'下列图形中，不属于立体图形的是（　）', o:['正方体','圆柱','圆','圆锥'], a:2, e:'正方体、圆柱、圆锥都是立体图形；圆是平面图形，注意与"球"和"圆"的区别。' },
+  { q:'要了解全班 50 名同学的视力情况，应采用（　）', o:['全面调查','抽样调查','随机采访几个同学','无法调查'], a:0, e:'全班人数不多，全面调查（普查）可行，且能得到准确结果。人数少、要求准确时优先普查。' },
+  { q:'要调查一批灯泡的使用寿命，最适合采用（　）', o:['全面调查','抽样调查','逐一检测','无法了解'], a:1, e:'检测灯泡寿命具有破坏性，且数量大，不可能逐个检测，应采用抽样调查。' },
+  { q:'将一张长方形纸片绕它的一条边旋转一周，得到的立体图形是（　）', o:['三棱柱','圆柱','圆锥','球'], a:1, e:'"面动成体"：长方形绕一边旋转一周形成圆柱；直角三角形绕直角边旋转一周形成圆锥。' }
+]},
+{ id:4, subject:'math', name:'实数·坐标系·方程与不等式', stage:'七年级下册', desc:'平方根 · 无理数 · 象限 · 二元一次方程组 · 不等式',
+  questions:[
+  { q:'9 的算术平方根是（　）', o:['±3','-3','3','√3'], a:2, e:'正数有两个平方根 ±3，其中正的平方根叫算术平方根，所以 9 的算术平方根是 3。' },
+  { q:'√2 是（　）', o:['有理数','无理数','整数','分数'], a:1, e:'√2 是无限不循环小数，属于无理数。常见的无理数还有 π、√3 等。' },
+  { q:'8 的立方根是（　）', o:['4','2','±2','64'], a:1, e:'正数的立方根只有一个正数：因为 2³=8，所以 ∛8=2。立方根与平方根不同，不用考虑正负两个值。' },
+  { q:'点 P(3, -2) 位于第（　）象限', o:['一','二','三','四'], a:3, e:'横坐标为正、纵坐标为负的点在第四象限。口诀：一(+)、二(-,+)、三(-)、四(+,-)。' },
+  { q:'点 A(-1, 2) 关于 x 轴对称的点的坐标是（　）', o:['(1, 2)','(-1, -2)','(1, -2)','(-1, 2)'], a:1, e:'关于 x 轴对称：横坐标不变，纵坐标变为相反数，得 (-1, -2)。关于 y 轴对称则横变纵不变。' },
+  { q:'方程组 { x+y=5，x-y=1 } 的解是（　）', o:['x=2, y=3','x=1, y=4','x=3, y=2','x=4, y=1'], a:2, e:'两式相加得 2x=6，x=3；代入 x+y=5 得 y=2。这叫加减消元法。' },
+  { q:'不等式 2x - 3 > 5 的解集是（　）', o:['x > 1','x > 4','x < 4','x > 8'], a:1, e:'移项得 2x > 8，两边同除以 2（正数，不等号方向不变），x > 4。' },
+  { q:'不等式 3 - x ≥ 1 的解集是（　）', o:['x ≤ 2','x ≥ 2','x ≤ -2','x ≥ -2'], a:0, e:'移项得 -x ≥ -2，两边同乘 -1 时不等号方向必须改变，得 x ≤ 2。' },
+  { q:'下列说法错误的是（　）', o:['对顶角相等','两直线平行，内错角相等','在同一平面内，垂直于同一条直线的两条直线互相平行','相等的角是对顶角'], a:3, e:'"对顶角相等"成立，但反过来"相等的角是对顶角"不成立——相等的角不一定有对顶关系。A、B、C 都是正确命题。' },
+  { q:'二元一次方程 2x + y = 7 的一个解是（　）', o:['x=2, y=3','x=1, y=6','x=3, y=2','x=4, y=0'], a:0, e:'逐个代入检验：A 中 2×2+3=7 ✓；B 中 2×1+6=8 ✗；C 中 2×3+2=8 ✗；D 中 2×4+0=8 ✗。' }
+]},
+{ id:5, subject:'chinese', name:'字词与病句', stage:'七年级上册', desc:'字形字音 · 成语运用 · 病句辨析 · 课文要点',
+  questions:[
+  { q:'课文《春》的作者是（　）', o:['老舍','朱自清','鲁迅','史铁生'], a:1, e:'《春》是朱自清的写景抒情散文名篇；《济南的冬天》是老舍的作品；《秋天的怀念》是史铁生的作品。' },
+  { q:'下列词语书写完全正确的一项是（　）', o:['呼朋引伴　抖擞精神　花枝招展','呼朋引拌　抖数精神　花枝招展','呼朋引伴　抖擞精抻　花枝招展','呼朋引伴　抖擞精神　花枝招啭'], a:0, e:'B 中"拌"应为"伴"、"数"应为"擞"；C 中"抻"应为"神"；D 中"啭"应为"展"。这三组词都出自朱自清《春》。' },
+  { q:'"瘫痪"中"瘫"的读音是（　）', o:['tān','dān','nán','tán'], a:0, e:'瘫痪（tān huàn），出自史铁生《秋天的怀念》，注意"瘫"读 tān，不要读成 dān。' },
+  { q:'下列句子中没有语病的一项是（　）', o:['通过这次活动，使我明白了团结的重要性。','能否刻苦学习，是取得好成绩的关键。','他首先第一个发言。','同学们聚精会神地听老师讲课。'], a:3, e:'A 缺主语（"通过……使……"删去其一）；B "能否"两面对一面；C "首先"与"第一个"语义重复；D 正确。' },
+  { q:'依次填入句中最恰当的一项：夕阳西下，天边的云霞（　），美不胜收。', o:['绚丽多彩','黯然失色','千篇一律','一成不变'], a:0, e:'语境是赞美云霞之美，"绚丽多彩"符合；"黯然失色"指相比之下失去光彩，与语境矛盾。' },
+  { q:'课文《济南的冬天》的作者是（　）', o:['朱自清','鲁迅','老舍','郁达夫'], a:2, e:'《济南的冬天》选自老舍的长篇散文《一些印象》，他被称为"人民艺术家"，代表作还有《骆驼祥子》《茶馆》。' },
+  { q:'史铁生在《秋天的怀念》中深情怀念的是（　）', o:['祖母','母亲','父亲','小学老师'], a:1, e:'文章写"我"瘫痪后，母亲强忍病痛呵护"我"，直到去世。"好好儿活"是母亲的心愿，也是全文的深情所在。' },
+  { q:'下列作家与作品对应完全正确的一组是（　）', o:['朱自清—《春》、老舍—《济南的冬天》','朱自清—《济南的冬天》、老舍—《春》','鲁迅—《济南的冬天》、老舍—《从百草园到三味书屋》','史铁生—《春》、朱自清—《秋天的怀念》'], a:0, e:'《春》—朱自清，《济南的冬天》—老舍，《从百草园到三味书屋》—鲁迅，《秋天的怀念》—史铁生。' },
+  { q:'"仿佛"中"佛"的读音是（　）', o:['fó','fú','fà','bì'], a:1, e:'仿佛（fǎng fú），此处"佛"读 fú；在"佛像""佛教"中读 fó。"仿佛"出自《春》："小草……仿佛在炫耀。" 等。' },
+  { q:'"盼望着，盼望着，东风来了，春天的脚步近了。"主要使用的修辞手法是（　）', o:['比喻','拟人','反复','夸张'], a:2, e:'两个"盼望着"连用是反复，突出盼望春天的急切心情；"春天的脚步"同时兼有拟人色彩。' }
+]},
+{ id:6, subject:'chinese', name:'古诗文与文学常识', stage:'七年级上册 + 下册', desc:'古诗默写理解 · 《论语》 · 文言名句',
+  questions:[
+  { q:'"东临碣石，以观沧海"出自《观沧海》，其作者是（　）', o:['曹操','曹植','曹丕','陶渊明'], a:0, e:'《观沧海》是曹操北征乌桓经过碣石山时所作，是我国现存较早的完整山水诗，体现了他开阔的胸襟。' },
+  { q:'"海日生残夜，江春入旧年"出自（　）', o:['《钱塘湖春行》','《次北固山下》','《天净沙·秋思》','《闻王昌龄左迁龙标遥有此寄》'], a:1, e:'这是唐代王湾《次北固山下》的名句，写江上早春，蕴含时序交替、新事物必将取代旧事物的哲理。' },
+  { q:'"我寄愁心与明月，随君直到夜郎西"的作者是（　）', o:['杜甫','王昌龄','李白','白居易'], a:2, e:'出自李白《闻王昌龄左迁龙标遥有此寄》，诗人把思念托付明月，随友人远去龙标，想象奇特，情真意切。' },
+  { q:'《天净沙·秋思》的体裁是（　）', o:['律诗','小令','宋词','绝句'], a:1, e:'"天净沙"是曲牌名，"秋思"是题目，这是一首元曲小令，作者马致远被誉为"秋思之祖"。' },
+  { q:'《论语》中"温故而知新"的下一句是（　）', o:['不亦说乎','择其善者而从之','可以为师矣','死而后已'], a:2, e:'"温故而知新，可以为师矣"——温习旧知识并能有新体会，就可以当老师了。强调独立思考、举一反三。' },
+  { q:'"学而不思则罔"的下一句是（　）', o:['死而后已','思而不学则殆','不亦君子乎','然后能自强也'], a:1, e:'"学而不思则罔，思而不学则殆"——只读书不思考会迷惑，只空想不读书会疑惑有害。强调学思结合。' },
+  { q:'《论语》中强调"兴趣是最好的老师"的句子是（　）', o:['学而时习之，不亦说乎','温故而知新','知之者不如好之者，好之者不如乐之者','吾日三省吾身'], a:2, e:'懂得它的人不如喜爱它的人，喜爱它的人不如以它为乐的人。"好之""乐之"正是兴趣与热爱的力量。' },
+  { q:'《天净沙·秋思》中直接抒发游子思乡之情的句子是（　）', o:['枯藤老树昏鸦','小桥流水人家','古道西风瘦马','断肠人在天涯'], a:3, e:'前三句写景铺陈，末句"断肠人在天涯"点明主旨，直抒漂泊天涯的愁苦。' },
+  { q:'"万里赴戎机，关山度若飞"出自（　）', o:['《卖油翁》','《木兰诗》','《爱莲说》','《陋室铭》'], a:1, e:'《木兰诗》是北朝乐府民歌，写木兰替父从军，此句写她奔赴战场的矫健英姿。' },
+  { q:'《爱莲说》中赞美莲花不与世俗同流合污的句子是（　）', o:['出淤泥而不染，濯清涟而不妖','中通外直，不蔓不枝','亭亭净植，可远观而不可亵玩焉','香远益清'], a:0, e:'《爱莲说》作者周敦颐，借莲花"出淤泥而不染"表达洁身自好、不慕名利的君子品格。' }
+]},
+{ id:7, subject:'english', name:'词汇与语法', stage:'七年级上册', desc:'be动词 · 第三人称单数 · 名词复数 · 冠词与代词',
+  questions:[
+  { q:'The keys ___ on the table.', o:['is','are','am','be'], a:1, e:'主语 keys 是复数，be 动词要用 are。口诀：我用 am，你用 are，is 用于他她它；复数全部都用 are。' },
+  { q:'Tom ___ a new schoolbag.', o:['have','haves','has','having'], a:2, e:'主语 Tom 是第三人称单数，have 变 has。注意：不是加 s 变 haves，have 的三单形式是 has。' },
+  { q:'名词 box 的复数形式是（　）', o:['boxs','box','boxies','boxes'], a:3, e:'以 s、x、ch、sh 结尾的名词，复数加 -es：box → boxes。同类还有 bus→buses, watch→watches。' },
+  { q:'This is ___ useful book.', o:['a','an','the','/'], a:0, e:'useful 虽以字母 u 开头，但发音是 /juː/，以辅音音素开头，所以用 a，不用 an。判断 a/an 要看发音，不是看字母。' },
+  { q:'— ___ is your birthday?　— It\'s on May 1st.', o:['What','When','Where','Who'], a:1, e:'回答是日期时间，问"什么时候"用 When。What 问事物，Where 问地点，Who 问人。' },
+  { q:'This is my sister. ___ name is Lily.', o:['She','His','Her','Hers'], a:2, e:'空格后是名词 name，需要形容词性物主代词；sister 是女性，用 Her。Hers 是名词性物主代词，后面不能再接名词。' },
+  { q:'— How are you?　— ______', o:['How do you do?','I\'m fine, thanks.','Nice to meet you.','Good morning.'], a:1, e:'How are you? 问候身体状况，标准回答 I\'m fine, thanks. / Fine, thank you. And you?' },
+  { q:'Look! The boys ___ basketball on the playground.', o:['play','are playing','plays','played'], a:1, e:'Look! 提示动作正在发生，用现在进行时 be + doing：are playing。' },
+  { q:'My mother usually gets up ___ six ___ the morning.', o:['at, at','in, in','at, in','in, at'], a:2, e:'具体时刻用 at（at six）；"在上午/下午/晚上"用 in（in the morning）。' },
+  { q:'There ___ a pen and two books on the desk.', o:['is','are','have','has'], a:0, e:'There be 句型遵循"就近原则"：be 动词与最近的名词保持一致，最近的是 a pen（单数），所以用 is。' }
+]},
+{ id:8, subject:'english', name:'情景交际与综合运用', stage:'七年级下册', desc:'日常交际 · 祈使句 · 特殊疑问词 · 词义理解',
+  questions:[
+  { q:'初次见面，对方说 "Nice to meet you."，你应回答（　）', o:['How are you?','Nice to meet you, too.','Goodbye!','Thank you.'], a:1, e:'礼貌应答："见到你（我）也很高兴"，用 Nice to meet you, too. 注意加 too。' },
+  { q:'别人对你说 "Thank you very much."，你应该回答（　）', o:['You\'re welcome.','I\'m sorry.','You\'re right.','That\'s right.'], a:0, e:'回应感谢用 You\'re welcome.（不客气），也可以说 That\'s all right. / My pleasure.' },
+  { q:'早晨见到老师，你应该说（　）', o:['Good afternoon!','Good evening!','Good morning, Miss Gao!','Good night!'], a:2, e:'早晨用 Good morning；Good night 是晚上道别用语，不是问候语，别混淆。' },
+  { q:'Don\'t ___ late for class.', o:['are','be','is','being'], a:1, e:'祈使句的否定形式 Don\'t + 动词原形；be late 是固定搭配，所以填 be：Don\'t be late for class. 上课别迟到。' },
+  { q:'___ run in the hallways.（禁止在走廊奔跑）', o:['Not','Doesn\'t','Don\'t','No'], a:2, e:'祈使句否定形式以 Don\'t 开头：Don\'t run... No 后接名词或动名词（如 No smoking），不接动词原形。' },
+  { q:'"What does your mother do?" 是在询问（　）', o:['她现在在哪里','她的职业','她正在做什么','她怎么样了'], a:1, e:'What do/does + 主语 + do? 是询问职业的常用句型，回答如：She is a doctor.' },
+  { q:'— ___?　— I usually go to school by bike.', o:['How do you usually go to school?','Where do you go?','When do you go to school?','Why do you go by bike?'], a:0, e:'回答说明交通方式（by bike），用 How 提问。Where 问地点，When 问时间，Why 问原因。' },
+  { q:'"Weather" 的中文意思是（　）', o:['星期','父母','天气','最喜欢的'], a:2, e:'weather 意为"天气"，如 What\'s the weather like? 天气怎么样？"星期"是 week，"父母"是 parents。' },
+  { q:'It\'s raining heavily outside. You should take a(n) ___ with you.', o:['sunglasses','umbrella','apple','storybook'], a:1, e:'外面雨下得很大，应该带雨伞 umbrella。sunglasses 是太阳镜，与下雨场景不符。' },
+  { q:'— ___ do you like pandas?　— Because they\'re very cute.', o:['What','How','Why','Where'], a:2, e:'回答由 Because 引导，说明原因，提问用 Why。这是"因""果"对应的固定搭配。' }
+]}
+];
+
+/* ---------- 状态 ---------- */
+const STORE_KEY = 'grade7_quiz_v1';
+const TIME_LIMIT = 30000; // 每题 30 秒
+const TOTAL_PER_LEVEL = 10;
+
+function defaultState(){
+  return { best:0, unlocked:1, levels:{}, mixStars:0, mixBest:0, wrong:[], muted:false };
+}
+let state = loadState();
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const s = JSON.parse(raw); return Object.assign(defaultState(), s); }
+  } catch(e){}
+  return defaultState();
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+function levelStat(id){
+  if(!state.levels[id]) state.levels[id] = { stars:0, best:0 };
+  return state.levels[id];
+}
+function totalStars(){
+  let t = 0;
+  LEVELS.filter(l=>l.id<=8).forEach(l=>{ t += levelStat(l.id).stars; });
+  return t;
+}
+function passedCount(){
+  return LEVELS.filter(l=>l.id<=8 && levelStat(l.id).stars>0).length;
+}
+function wrongCount(){ return state.wrong.length; }
+
+/* ---------- 工具 ---------- */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+const $ = sel => document.querySelector(sel);
+const app = $('#app');
+
+/* ---------- 音效 ---------- */
+let actx = null;
+function ensureAudio(){
+  if(state.muted) return null;
+  try {
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    return actx;
+  } catch(e){ return null; }
+}
+function tone(freq, dur, type, vol, delay){
+  const ctx = ensureAudio(); if(!ctx) return;
+  type = type||'sine'; vol = vol||0.18; delay = delay||0;
+  const t0 = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+dur+0.05);
+}
+const sfx = {
+  click(){ tone(520, .06, 'square', .06); },
+  correct(){ tone(659, .12, 'sine', .2); tone(880, .18, 'sine', .2, .1); },
+  wrong(){ tone(200, .28, 'sawtooth', .14); tone(150, .28, 'sawtooth', .1, .05); },
+  combo(){ tone(988, .07, 'square', .09); tone(1175, .07, 'square', .09, .07); },
+  star(i){ tone(660 + i*260, .16, 'triangle', .22); },
+  fanfare(){ [523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.2,i*.14)); },
+  sad(){ tone(392,.2,'sine',.15); tone(311,.3,'sine',.15,.2); }
+};
+
+/* ---------- 出题 ---------- */
+function prepQuestion(raw, id, subjectKey){
+  // 选项乱序并重映射答案
+  const idx = shuffle([0,1,2,3]);
+  const o = idx.map(i=>raw.o[i]);
+  const a = idx.indexOf(raw.a);
+  const meta = SUBJECT[subjectKey];
+  return { id, q:raw.q, o, a, e:raw.e, subject:subjectKey, meta };
+}
+function getLevelRun(level){
+  const qs = level.questions.map((raw,i)=>prepQuestion(raw, level.id+'-'+i, level.subject));
+  return shuffle(qs);
+}
+function getMixRun(){
+  const pools = { math:[], chinese:[], english:[] };
+  LEVELS.filter(l=>l.id<=8).forEach(l=>{
+    l.questions.forEach((raw,i)=>{
+      pools[raw._s || l.subject].push({ raw, id:l.id+'-'+i, subject:l.subject });
+    });
+  });
+  const picked = [];
+  Object.keys(pools).forEach(k=>{ pools[k] = shuffle(pools[k]); });
+  const plan = [4,3,3]; // 数学4 语文3 英语3
+  ['math','chinese','english'].forEach((k,i)=>{
+    pools[k].slice(0, plan[i]).forEach(p=>picked.push(p));
+  });
+  return shuffle(picked.map(p=>prepQuestion(p.raw, p.id, p.subject)));
+}
+function getWrongRun(){
+  const map = new Map();
+  LEVELS.forEach(l=>l.questions.forEach((raw,i)=>map.set(l.id+'-'+i, { raw, subject:l.subject })));
+  return shuffle(state.wrong.map(id=>{
+    const p = map.get(id);
+    return p ? prepQuestion(p.raw, id, p.subject) : null;
+  }).filter(Boolean));
+}
+
+/* ---------- 会话 ---------- */
+let session = null;
+function startLevel(levelId){
+  if(levelId === 'mix'){
+    session = { mode:'mix', name:'综合大挑战', questions:getMixRun(), idx:0, score:0, combo:0, maxCombo:0, correct:0, wrongIds:[] };
+  } else {
+    const lv = LEVELS.find(l=>l.id===levelId);
+    if(!lv) return;
+    if(lv.id>1 && levelStat(lv.id-1).stars<1 && levelStat(lv.id).stars<1){ toast('🔒 先通过上一关才能解锁哦'); return; }
+    session = { mode:'level', levelId, name:lv.name, questions:getLevelRun(lv), idx:0, score:0, combo:0, maxCombo:0, correct:0, wrongIds:[] };
+  }
+  sfx.click();
+  renderQuiz();
+}
+function startWrongRun(){
+  if(wrongCount()===0){ toast('🎉 错题本是空的，太棒了！'); return; }
+  session = { mode:'wrong', name:'错题重练', questions:getWrongRun(), idx:0, score:0, combo:0, maxCombo:0, correct:0, wrongIds:[], mastered:0 };
+  sfx.click();
+  renderQuiz();
+}
+
+/* ---------- 渲染：首页 ---------- */
+function renderHome(){
+  session = null;
+  app.innerHTML = `
+  <div class="screen">
+    <div class="hero">
+      <span class="logo">🎓</span>
+      <h1>七年级学科大闯关</h1>
+      <div class="sub">人教版 · 数学 × 语文 × 英语 · 益智挑战</div>
+      <div class="stat-row">
+        <div class="stat"><b>⭐ ${totalStars()}</b><span>总星级 / 24</span></div>
+        <div class="stat"><b>🏆 ${state.best}</b><span>最高分</span></div>
+        <div class="stat"><b>✅ ${passedCount()}/8</b><span>已通关</span></div>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="btn btn-main" id="btn-go">🚀 开始闯关</button>
+      <button class="btn btn-green" id="btn-wrong">📖 错题本${wrongCount()? `（${wrongCount()} 题）`:''}</button>
+      <div class="row">
+        <button class="btn btn-outline btn-mini grow" id="btn-mute">${state.muted? '🔇 音效已关':'🔊 音效已开'}</button>
+        <button class="btn btn-gray btn-mini grow" id="btn-reset">🗑️ 重置进度</button>
+      </div>
+    </div>
+    <div class="home-footer">8 个学科关卡 × 每关 10 题，含答案解析与错题本<br>通关（正确率 ≥60%）解锁下一关 · 数据自动保存在本机</div>
+  </div>`;
+  $('#btn-go').onclick = ()=>{ sfx.click(); renderLevels(); };
+  $('#btn-wrong').onclick = ()=>{ sfx.click(); renderWrongBook(); };
+  $('#btn-mute').onclick = ()=>{ state.muted = !state.muted; save(); if(!state.muted) sfx.click(); renderHome(); };
+  $('#btn-reset').onclick = ()=>{
+    if(confirm('确定要清空所有进度、星级和错题本吗？此操作不可恢复！')){
+      state = defaultState(); save(); toast('已重置'); renderHome();
+    }
+  };
+}
+
+/* ---------- 渲染：关卡列表 ---------- */
+function renderLevels(){
+  const cards = LEVELS.map(lv=>{
+    const meta = SUBJECT[lv.subject];
+    if(lv.id === 9){
+      const stars = '⭐'.repeat(state.mixStars) + '☆'.repeat(3-state.mixStars);
+      return `<button class="lvl mix-card" data-lv="mix">
+        <span class="tag" style="background:${meta.color}">🎲 综合 · 随机混合</span>
+        <h3>综合大挑战</h3>
+        <p>数学 4 + 语文 3 + 英语 3，随机抽取，每次都不一样！最高分 ${state.mixBest}</p>
+        <div class="stars">${stars}</div>
+      </button>`;
+    }
+    const st = levelStat(lv.id);
+    const locked = lv.id>1 && levelStat(lv.id-1).stars<1 && st.stars<1;
+    const stars = '⭐'.repeat(st.stars) + '☆'.repeat(3-st.stars);
+    return `<button class="lvl ${locked?'locked':''}" data-lv="${lv.id}">
+      ${locked? '<span class="lock-ic">🔒</span>':''}
+      <span class="tag" style="background:${meta.color}">${meta.icon} ${meta.label} · ${lv.stage}</span>
+      <h3>${lv.name}</h3>
+      <p>${lv.desc}</p>
+      <div class="stars">${stars}</div>
+    </button>`;
+  }).join('');
+  app.innerHTML = `
+  <div class="screen">
+    <div class="page-head">
+      <button class="icon-btn" id="back">⬅</button>
+      <h2>选择关卡</h2>
+    </div>
+    <div class="level-grid">${cards}</div>
+    <div class="tip-line">⭐3星：答对9题以上 · ⭐2星：答对7题 · ⭐1星（通关）：答对6题</div>
+  </div>`;
+  $('#back').onclick = ()=>{ sfx.click(); renderHome(); };
+  document.querySelectorAll('.lvl').forEach(el=>{
+    el.onclick = ()=>{ const v = el.getAttribute('data-lv'); startLevel(v==='mix'?'mix':parseInt(v,10)); };
+  });
+}
+
+/* ---------- 渲染：答题 ---------- */
+let timerInt = null;
+function clearTimer(){ if(timerInt){ clearInterval(timerInt); timerInt = null; } }
+
+function renderQuiz(){
+  clearTimer();
+  const q = session.questions[session.idx];
+  const n = session.questions.length;
+  const meta = q.meta;
+  app.innerHTML = `
+  <div class="screen" id="quiz-screen">
+    <div class="quiz-top">
+      <button class="icon-btn" id="quit">✕</button>
+      <span class="chip" style="background:${meta.color}">${meta.icon} ${meta.label}</span>
+      <span class="score-pill">💯 <span id="score-now">${session.score}</span> 分</span>
+      <span class="grow"></span>
+      <span id="combo-slot"></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="pfill" style="width:${(session.idx/n*100).toFixed(1)}%"></div></div>
+    <div class="q-counter">第 ${session.idx+1} / ${n} 题${session.mode==='wrong' ? ' · 错题重练' : ''}</div>
+    <div class="timer-wrap"><div class="timer-fill" id="tfill"></div></div>
+    <div class="card q-card" id="qcard">
+      <div class="q-text">${esc(q.q)}</div>
+      <div class="opts" id="opts">
+        ${q.o.map((t,i)=>`<button class="opt" data-i="${i}"><span class="letter">${'ABCD'[i]}.</span><span>${esc(t)}</span></button>`).join('')}
+      </div>
+      <div id="after"></div>
+    </div>
+  </div>`;
+  $('#quit').onclick = ()=>{
+    if(confirm('确定要退出本次答题吗？本次成绩将不保存。')){ clearTimer(); session=null; sfx.click(); renderLevels(); }
+  };
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.onclick = ()=>answer(parseInt(btn.getAttribute('data-i'),10));
+  });
+  startTimer();
+}
+
+function startTimer(){
+  const tf = $('#tfill');
+  const deadline = Date.now() + TIME_LIMIT;
+  tf.style.width = '100%';
+  timerInt = setInterval(()=>{
+    const left = deadline - Date.now();
+    const ratio = Math.max(0, left/TIME_LIMIT);
+    tf.style.width = (ratio*100).toFixed(1)+'%';
+    tf.className = 'timer-fill' + (ratio<0.25 ? ' danger' : ratio<0.5 ? ' warn' : '');
+    if(left<=0){ clearTimer(); answer(-1, true); }
+  }, 100);
+}
+
+function updateComboPill(){
+  const slot = $('#combo-slot');
+  if(!slot) return;
+  slot.innerHTML = session.combo>=2 ? `<span class="combo-pill">🔥 连击 x${session.combo}</span>` : '';
+}
+
+function answer(i, timeout){
+  clearTimer();
+  const q = session.questions[session.idx];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach(b=>b.disabled = true);
+  let gain = 0;
+  const right = i === q.a;
+  if(right){
+    session.combo++; session.maxCombo = Math.max(session.maxCombo, session.combo);
+    session.correct++;
+    gain = 10 + (session.combo>=2 ? Math.min((session.combo-1)*2, 10) : 0);
+    session.score += gain;
+    opts[q.a].classList.add('correct');
+    sfx.correct();
+    if(session.combo>=2) sfx.combo();
+    updateComboPill();
+    const sn = $('#score-now'); if(sn) sn.textContent = session.score;
+    // 飘分动画
+    const card = $('#qcard'); if(card){
+      const f = document.createElement('span');
+      f.className = 'float-score';
+      f.style.left = (18 + Math.random()*40) + '%';
+      f.style.top = '6px';
+      f.textContent = '+' + gain;
+      card.style.position = 'relative';
+      card.appendChild(f);
+      setTimeout(()=>f.remove(), 1000);
+    }
+    // 错题重练模式：答对即移出错题本
+    if(session.mode==='wrong'){
+      const k = state.wrong.indexOf(q.id);
+      if(k>-1){ state.wrong.splice(k,1); save(); session.mastered++; toast('✅ 已掌握！从错题本移除'); }
+    }
+    setTimeout(next, 950);
+  } else {
+    session.combo = 0;
+    if(i>=0) opts[i].classList.add('wrong');
+    opts[q.a].classList.add('correct');
+    opts.forEach((b,k)=>{ if(k!==q.a && k!==i) b.classList.add('dim'); });
+    sfx.wrong();
+    // 记入错题本（题库 id 固定，重复不添加）
+    if(session.mode!=='wrong' && state.wrong.indexOf(q.id)===-1){
+      state.wrong.push(q.id); save();
+    }
+    const after = $('#after');
+    if(after){
+      after.innerHTML = `
+        ${timeout? '<span class="timeout-tag">⏰ 时间到！</span>':''}
+        <div class="explain">
+          <div class="ans-line">✅ 正确答案：${'ABCD'[q.a]}（${esc(q.o[q.a])}）</div>
+          <div class="exp-text">💡 ${esc(q.e)}</div>
+          <div style="margin-top:12px"><button class="btn btn-main btn-mini" id="btn-next" style="min-width:140px">下一题 →</button></div>
+        </div>`;
+      $('#btn-next').onclick = ()=>{ sfx.click(); next(); };
+    }
+  }
+}
+
+function next(){
+  session.idx++;
+  if(session.idx >= session.questions.length){ finish(); return; }
+  renderQuiz();
+}
+
+/* ---------- 渲染：结算 ---------- */
+function finish(){
+  clearTimer();
+  const n = session.questions.length;
+  const ratio = session.correct / n;
+
+  if(session.mode==='wrong'){
+    const remain = wrongCount();
+    app.innerHTML = `
+    <div class="screen">
+      <div class="card result-card">
+        <div style="font-size:46px">${remain===0?'🎉':'💪'}</div>
+        <div class="result-title">${remain===0?'错题清空啦！':'重练完成！'}</div>
+        <div class="res-stats" style="margin-top:12px">
+          <span>本题集 <b>${session.correct}/${n}</b></span>
+          <span>本轮掌握 <b>${session.mastered}</b> 题</span>
+          <span>错题本剩余 <b>${remain}</b> 题</span>
+        </div>
+        <div class="result-actions">
+          ${remain>0? '<button class="btn btn-green" id="r-wrong">🎯 继续错题重练</button>':''}
+          <button class="btn btn-purple" id="r-home">🏠 返回首页</button>
+        </div>
+      </div>
+    </div>`;
+    if(remain>0) $('#r-wrong').onclick = ()=>{ sfx.click(); startWrongRun(); };
+    $('#r-home').onclick = ()=>{ sfx.click(); renderHome(); };
+    remain===0 ? sfx.fanfare() : sfx.star(1);
+    return;
+  }
+
+  // 计算星级
+  let stars = 0;
+  if(ratio>=0.9) stars = 3;
+  else if(ratio>=0.7) stars = 2;
+  else if(ratio>=0.6) stars = 1;
+  const passed = stars>=1;
+
+  let isNewBest = false;
+  if(session.mode==='level'){
+    const st = levelStat(session.levelId);
+    st.stars = Math.max(st.stars, stars);
+    st.best = Math.max(st.best, session.score);
+    if(passed && session.levelId<8) state.unlocked = Math.max(state.unlocked, session.levelId+1);
+  } else {
+    state.mixStars = Math.max(state.mixStars, stars);
+    if(session.score > state.mixBest) state.mixBest = session.score;
+  }
+  if(session.score > state.best){ state.best = session.score; isNewBest = true; }
+  save();
+
+  const verdict = stars===3 ? '太棒了，学霸本霸！🏆' : stars===2 ? '不错哦，再冲三星！💪' : stars===1 ? '通关啦，稳扎稳打！👍' : '别灰心，错题本里见！📚';
+  const wrongN = n - session.correct;
+  const nextId = session.mode==='level' && session.levelId<8 ? session.levelId+1 : null;
+  const canNext = nextId && (levelStat(nextId).stars>0 || levelStat(session.levelId).stars>0);
+
+  app.innerHTML = `
+  <div class="screen">
+    <div class="card result-card">
+      <div class="stars-line" id="stars-line">
+        <span class="star" data-i="0">⭐</span><span class="star" data-i="1">⭐</span><span class="star" data-i="2">⭐</span>
+      </div>
+      <div class="result-title">${verdict}</div>
+      <div class="result-score">${session.score}<small> 分</small></div>
+      ${isNewBest? '<div style="color:#ff7a45;font-weight:700;font-size:14px;margin-bottom:4px">🎊 新纪录！</div>':''}
+      <div class="res-stats">
+        <span>答对 <b>${session.correct}/${n}</b></span>
+        <span>正确率 <b>${Math.round(ratio*100)}%</b></span>
+        <span>最高连击 <b>🔥${session.maxCombo}</b></span>
+      </div>
+      ${wrongN>0? `<div class="mini-note" style="margin-bottom:14px">❌ 本轮 ${wrongN} 题已收入错题本，可针对性重练</div>`:''}
+      <div class="result-actions">
+        ${canNext? `<button class="btn btn-main" id="r-next">⏭️ 挑战下一关</button>`:''}
+        <button class="btn btn-green" id="r-again">🔁 再挑战一次</button>
+        ${wrongN>0? '<button class="btn btn-purple" id="r-wrong">🎯 错题重练</button>':''}
+        <button class="btn btn-gray" id="r-back">📋 返回关卡列表</button>
+      </div>
+    </div>
+  </div>`;
+
+  // 星星逐个揭晓
+  const starEls = document.querySelectorAll('#stars-line .star');
+  for(let i=0;i<stars;i++){
+    setTimeout(()=>{
+      starEls[i].classList.add('lit');
+      sfx.star(i);
+    }, 400 + i*450);
+  }
+  if(stars===3){
+    setTimeout(()=>{ sfx.fanfare(); confetti(); }, 400 + stars*450);
+  } else if(stars===0){
+    setTimeout(()=>sfx.sad(), 500);
+  } else {
+    setTimeout(()=>sfx.fanfare(), 400 + stars*450);
+  }
+
+  $('#r-again').onclick = ()=>{ sfx.click(); session.mode==='mix' ? startLevel('mix') : startLevel(session.levelId); };
+  $('#r-back').onclick = ()=>{ sfx.click(); renderLevels(); };
+  if($('#r-next')) $('#r-next').onclick = ()=>{ sfx.click(); startLevel(nextId); };
+  if($('#r-wrong')) $('#r-wrong').onclick = ()=>{ sfx.click(); startWrongRun(); };
+}
+
+function confetti(){
+  const layer = $('#confetti-layer');
+  const colors = ['#ff5e62','#ff9a3d','#ffd66b','#2fb96b','#3b82f6','#a855f7'];
+  for(let i=0;i<42;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = Math.random()*100+'vw';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay = (Math.random()*0.6)+'s';
+    p.style.animationDuration = (1.8+Math.random()*1.4)+'s';
+    layer.appendChild(p);
+    setTimeout(()=>p.remove(), 3600);
+  }
+}
+
+/* ---------- 渲染：错题本 ---------- */
+function renderWrongBook(){
+  const list = state.wrong.map(id=>{
+    const [lvId, qi] = id.split('-');
+    const lv = LEVELS.find(l=>l.id===parseInt(lvId,10));
+    if(!lv) return '';
+    const raw = lv.questions[parseInt(qi,10)];
+    if(!raw) return '';
+    const meta = SUBJECT[lv.subject];
+    return `<div class="wrong-item">
+      <span class="chip" style="background:${meta.color}">${meta.icon} ${meta.label} · ${lv.name}</span>
+      <div class="wq" style="margin-top:8px">${esc(raw.q)}</div>
+      <div class="wa your">你的错题　✗ 正确答案：${'ABCD'[raw.a]}（${esc(raw.o[raw.a])}）</div>
+      <div class="we">💡 ${esc(raw.e)}</div>
+    </div>`;
+  }).join('');
+  app.innerHTML = `
+  <div class="screen">
+    <div class="page-head">
+      <button class="icon-btn" id="back">⬅</button>
+      <h2>📖 错题本（${wrongCount()} 题）</h2>
+    </div>
+    ${wrongCount()===0 ? `
+      <div class="empty-box">
+        <div class="big">🎉</div>
+        <p>错题本是空的！<br>快去闯关吧，做错的题会自动收进这里。</p>
+        <div style="margin-top:20px"><button class="btn btn-main btn-mini" id="go-level" style="min-width:160px">去闯关 →</button></div>
+      </div>` : `
+      <div style="margin-bottom:12px"><button class="btn btn-purple" id="btn-re">🎯 开始错题重练（${wrongCount()} 题）</button></div>
+      <div>${list}</div>
+      <div class="tip-line" style="margin-top:6px">重练时答对即自动移出错题本，直到全部掌握 💪</div>
+    `}
+  </div>`;
+  $('#back').onclick = ()=>{ sfx.click(); renderHome(); };
+  if($('#btn-re')) $('#btn-re').onclick = ()=>{ startWrongRun(); };
+  if($('#go-level')) $('#go-level').onclick = ()=>{ sfx.click(); renderLevels(); };
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t=>t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.remove(), 1800);
+}
+
+/* ---------- 启动 ---------- */
+renderHome();
+window.addEventListener('pointerdown', ()=>{ ensureAudio(); }, { once:true });
+</script>
+</body>
+</html>
